@@ -46,12 +46,19 @@ These controls must be connected to real authentication or explicitly disabled/l
 
 Most product data lives in one in-memory `CairnAppState`. It is seeded from `CairnDemoData` and is lost on restart. There is no remote persistence or authorization boundary in the committed code.
 
-### P1 — Team lifecycle does not match the agreed product
+### P1 — Team lifecycle is now represented in the prototype, but remains local-only
 
-- The create-team screen asks the creator to select missing skills, but the product decision is that creators do not define required skills.
-- `createTeamAndBrief` immediately creates an active project and a brief. The agreed flow is: create a recruiting team → receive join requests → creator accepts members → creator marks team ready → analyze all accepted profiles → generate brief.
-- `joinTeam` immediately sets the active project and generates tasks instead of creating a join request.
-- The teams directory headline describes teams as missing a skill the user has, implying skill-based eligibility. Any member should be able to request to join any open team; match information can be advisory only.
+The `Cairn-final` branch now models the agreed sequence in local app state:
+- Create a recruiting team without choosing missing skills or generating a brief.
+- Any user can request to join an open team; the request does not auto-join them.
+- The creator can review requests, accept a matching demo request, and explicitly start the project.
+- The teams directory labels profile fit as advisory and states that all tech tracks may request to join.
+
+Remaining gaps:
+- The lifecycle is still in-memory and does not support real multi-user collaboration.
+- Demo join requests are seeded locally, not created by real users.
+- Team capacity, duplicate requests, authorization, and membership updates need transactional backend enforcement.
+- Project start currently creates a static demo brief and a fixed 21-day preview schedule; it is not AI-generated.
 
 ### P1 — Project brief and deadline are static
 
@@ -69,28 +76,31 @@ Most product data lives in one in-memory `CairnAppState`. It is seeded from `Cai
 
 This must be clearly treated as demo data until a real evidence pipeline exists. A checkbox or project-level result is not proof of an individual's skill.
 
-### P1 — Skill levels are self-entered, not verified
+### P1 — Skill organization improved; skill verification is still missing
 
-- Skills are stored as a name and 0–100 value.
-- Members can change their own skill level directly.
-- There is no track association, skill-specific rubric, evidence history, reassessment state, or appeal flow.
+The `Cairn-final` branch now supports custom technology tracks and associates each self-reported skill with a selected track. The same skill can be recorded independently under more than one track.
+
+Remaining gaps:
+- Members can still adjust their own self-reported level; this is not evidence-backed.
+- There is no skill-specific rubric, evidence history, reassessment state, or appeal flow.
 - The existing strength/gap calculation is a simple threshold, not a verified assessment.
 
-### P1 — @Cairn behavior differs from the product decision
+### P1 — @Cairn is mention-only in the prototype; live AI is not connected
 
-The current state automatically simulates a response to ordinary messages. The agreed behavior is mention-only: @Cairn responds only when explicitly mentioned, with project-scoped context.
+The `Cairn-final` branch now only triggers its clearly labelled local preview response when a message explicitly mentions @Cairn, with tests for both mentioned and unmentioned messages. The response is canned, not a live model call, and has no persisted project-scoped context.
 
-### P1 — Insights include unsupported market claims
+### P1 — Market claims were removed; sourced market intelligence is not connected
 
-The Insights screen contains hard-coded hiring/demand percentages without dated sources. These must be removed or replaced by dated, traceable market evidence before users see them as facts.
+The `Cairn-final` branch removes the unsupported hard-coded hiring/demand percentages and shows a transparent placeholder. A future Market Pulse needs dated, traceable sources.
 
 ## Additional engineering gaps
 
-- No repository CI workflow was present at audit time.
+- A repository CI workflow is now present; its first successful full run is still pending.
 - The central app state mixes profile, team, project, chat, notification, and marketplace concerns.
 - Domain algorithms are deterministic placeholders and need clear contracts before backend replacement.
 - There are no integration tests for authentication, Firestore security, team membership, project lifecycle, or evidence submission.
 - The Android package ID in `refactor-domain` was still `com.example.cairn`. The `Cairn-final` branch aligns it to `com.cairn.app` and moves MainActivity to the matching Kotlin package.
+- The submission/review screens now label checklist-based scores and contribution splits as demo values; they are still not evidence-based evaluations.
 - Release signing still uses the debug signing config; production release signing must be configured before store submission.
 
 ## Validation status
