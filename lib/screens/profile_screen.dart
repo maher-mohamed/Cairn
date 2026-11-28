@@ -184,6 +184,7 @@ class ProfileScreen extends StatelessWidget {
                             for (final s in strengths)
                               _SkillScoreRow(
                                 name: s.name,
+                                track: s.track,
                                 score: s.level,
                                 color: CairnColors.primary,
                               ),
@@ -214,6 +215,7 @@ class ProfileScreen extends StatelessWidget {
                             for (final g in gaps)
                               _SkillScoreRow(
                                 name: g.name,
+                                track: g.track,
                                 score: g.level,
                                 color: CairnColors.amberBadgeText,
                               ),
@@ -348,11 +350,13 @@ class _StatCard extends StatelessWidget {
 class _SkillScoreRow extends StatelessWidget {
   const _SkillScoreRow({
     required this.name,
+    this.track,
     required this.score,
     required this.color,
   });
 
   final String name;
+  final String? track;
   final int score;
   final Color color;
 
@@ -364,7 +368,21 @@ class _SkillScoreRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 104,
-            child: Text(name, style: CairnTypography.bodyLarge()),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name, style: CairnTypography.bodyLarge()),
+                if (track != null)
+                  Text(
+                    track!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: CairnTypography.label(
+                      color: CairnColors.textSecondary,
+                    ),
+                  ),
+              ],
+            ),
           ),
           Expanded(
             child: CairnProgressBar(
