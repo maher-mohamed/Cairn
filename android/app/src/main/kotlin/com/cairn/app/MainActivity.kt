@@ -1,4 +1,4 @@
-package com.example.cairn
+package com.cairn.app
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -3,106 +3,16 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/cairn_demo_data.dart';
+import '../domain/learning_engine.dart';
+import '../domain/review_scorer.dart';
+import '../domain/skill_analysis.dart';
+import '../domain/team_matcher.dart';
+import '../models/models.dart';
 import '../navigation/cairn_routes.dart';
 import '../theme/cairn_colors.dart';
 
-class UserSkill {
-  const UserSkill({
-    required this.name,
-    required this.level,
-  });
-
-  final String name;
-  final int level; // 0..100
-
-  String get label {
-    if (level >= 72) return 'Advanced';
-    if (level >= 45) return 'Intermediate';
-    return 'Beginner';
-  }
-
-  UserSkill copyWith({String? name, int? level}) => UserSkill(
-        name: name ?? this.name,
-        level: level ?? this.level,
-      );
-}
-
-class LearningRecommendation {
-  const LearningRecommendation({
-    required this.rank,
-    required this.title,
-    required this.priority,
-    required this.description,
-    required this.isHighPriority,
-  });
-
-  final int rank;
-  final String title;
-  final String priority;
-  final String description;
-  final bool isHighPriority;
-}
-
-class MentorBooking {
-  const MentorBooking({
-    required this.mentor,
-    required this.slot,
-    required this.topic,
-  });
-
-  final MentorItem mentor;
-  final String slot;
-  final String topic;
-}
-
-class ProjectReviewSummary {
-  const ProjectReviewSummary({
-    required this.projectTitle,
-    required this.score,
-    required this.metCount,
-    required this.totalCount,
-    required this.briefMatch,
-    required this.codeQuality,
-    required this.testsScore,
-    required this.onTimeScore,
-  });
-
-  final String projectTitle;
-  final double score;
-  final int metCount;
-  final int totalCount;
-  final int briefMatch;
-  final int codeQuality;
-  final int testsScore;
-  final int onTimeScore;
-}
-
-class AppNotification {
-  const AppNotification({
-    required this.title,
-    required this.subtitle,
-    required this.timeAgo,
-    required this.icon,
-    this.routeTarget,
-    this.isRead = false,
-  });
-
-  final String title;
-  final String subtitle;
-  final String timeAgo;
-  final IconData icon;
-  final String? routeTarget;
-  final bool isRead;
-
-  AppNotification copyWith({bool? isRead}) => AppNotification(
-        title: title,
-        subtitle: subtitle,
-        timeAgo: timeAgo,
-        icon: icon,
-        routeTarget: routeTarget,
-        isRead: isRead ?? this.isRead,
-      );
-}
+// Re-exported so existing screens that import this file keep compiling.
+export '../models/models.dart';
 
 /// Central reactive application state driving all screens in Cairn.
 class CairnAppState extends ChangeNotifier {
@@ -112,11 +22,11 @@ class CairnAppState extends ChangeNotifier {
     _tasks = [];
     _milestones = [];
     _chatMessages = [];
-    _joinRequests = [];
+    _joinRequests = List.of(CairnDemoData.joinRequests);
     _notifications = [
       const AppNotification(
         title: 'Welcome to Cairn!',
-        subtitle: 'Explore teams matching your skills or start your own project.',
+        subtitle: 'Explore open teams or create a team of your own.',
         timeAgo: 'Just now',
         icon: Icons.celebration_rounded,
         isRead: false,
@@ -150,109 +60,19 @@ class CairnAppState extends ChangeNotifier {
   Set<String> get selectedTracks => Set.unmodifiable(_selectedTracks);
   List<UserSkill> get skills => List.unmodifiable(_skills);
 
-  List<UserSkill> get strengths {
-    final list = _skills.where((s) => s.level >= 60).toList()
-      ..sort((a, b) => b.level.compareTo(a.level));
-    return list;
-  }
+  List<UserSkill> get strengths => SkillAnalysis.strengths(_skills);
+  List<UserSkill> get gaps => SkillAnalysis.gaps(_skills);
 
-  List<UserSkill> get gaps {
-    final list = _skills.where((s) => s.level < 60).toList()
-      ..sort((a, b) => a.level.compareTo(b.level));
-    return list;
-  }
-
-  /// Dynamically generates "What to learn next" insights from user's skills & tracks.
-  List<LearningRecommendation> get insightsRecommendations {
-    final results = <LearningRecommendation>[];
-    final seen = <String>{};
-
-    // 1. Prioritize existing weak skills (< 60%)
-    final sortedGaps = List<UserSkill>.from(gaps);
-    for (final skill in sortedGaps) {
-      if (results.length >= 4) break;
-      seen.add(skill.name.toLowerCase());
-      final isHigh = skill.level < 40;
-      results.add(
-        LearningRecommendation(
-          rank: results.length + 1,
-          title: skill.name,
-          priority: isHigh ? 'High' : 'Medium',
-          isHighPriority: isHigh,
-          description: _descriptionForSkill(skill.name, skill.level),
-        ),
-      );
-    }
-
-    // 2. Suggest track-specific skills missing from the user's profile
-    const trackSuggestions = <String, List<String>>{
-      'Backend': ['Docker', 'Testing', 'FastAPI', 'PostgreSQL'],
-      'Frontend': ['React', 'TypeScript', 'CSS Grid'],
-      'Mobile': ['Flutter', 'Dart', 'State management'],
-      'Data & AI': ['pandas', 'Machine learning', 'SQL'],
-      'DevOps': ['Docker', 'CI/CD', 'Linux'],
-      'UI design': ['Design systems', 'Figma', 'Accessibility'],
-    };
-
-    for (final track in _selectedTracks) {
-      final suggestions = trackSuggestions[track] ?? const [];
-      for (final s in suggestions) {
-        if (results.length >= 4) break;
-        if (!seen.contains(s.toLowerCase()) &&
-            !_skills.any((u) => u.name.toLowerCase() == s.toLowerCase())) {
-          seen.add(s.toLowerCase());
-          results.add(
-            LearningRecommendation(
-              rank: results.length + 1,
-              title: s,
-              priority: 'Medium',
-              isHighPriority: false,
-              description:
-                  'Recommended for your $track track and active project requirements.',
-            ),
-          );
-        }
-      }
-    }
-
-    // 3. Fallback if all skills are strong (>= 60%)
-    if (results.isEmpty && _skills.isNotEmpty) {
-      final lowest = List<UserSkill>.from(_skills)
-        ..sort((a, b) => a.level.compareTo(b.level));
-      for (final s in lowest.take(3)) {
-        results.add(
-          LearningRecommendation(
-            rank: results.length + 1,
-            title: s.name,
-            priority: 'Level up',
-            isHighPriority: false,
-            description:
-                'You are already solid (${s.level}%). One more shipped project takes you to mastery.',
-          ),
-        );
-      }
-    }
-
-    return results;
-  }
-
-  String _descriptionForSkill(String skillName, int level) {
-    final lower = skillName.toLowerCase();
-    if (lower.contains('docker')) {
-      return 'Needed for your deploy task. Currently at $level% — 6 of 10 backend postings ask for it.';
-    }
-    if (lower.contains('test') || lower.contains('pytest')) {
-      return 'Currently at $level%. Adding unit tests lifts your AI delivery score and code reliability.';
-    }
-    if (lower.contains('rest') || lower.contains('api')) {
-      return 'Currently at $level%. You are close — building one more endpoint gets you to advanced.';
-    }
-    return 'Currently rated $level%. Practicing this closes a key gap for your selected tracks.';
-  }
+  /// "What to learn next" insights from the user's skills and tracks.
+  List<LearningRecommendation> get insightsRecommendations =>
+      LearningEngine.recommend(skills: _skills, tracks: _selectedTracks);
 
   // Teams & Active Project
   late List<TeamItem> _teams;
   TeamItem? _activeTeam;
+  String? _ownedTeamId;
+  bool _hasActiveProject = false;
+  final Set<String> _pendingJoinTeamIds = {};
   String _activeProjectTitle = '';
   String _activeProjectSubtitle = '';
   String _activeProjectGoal = '';
@@ -263,6 +83,9 @@ class CairnAppState extends ChangeNotifier {
 
   List<TeamItem> get teams => List.unmodifiable(_teams);
   TeamItem? get activeTeam => _activeTeam;
+  bool get hasActiveProject => _hasActiveProject;
+  bool isTeamCreator(String teamId) => _ownedTeamId == teamId;
+  bool hasRequestedToJoin(String teamId) => _pendingJoinTeamIds.contains(teamId);
   String get activeProjectTitle => _activeProjectTitle;
   String get activeProjectSubtitle => _activeProjectSubtitle;
   String get activeProjectGoal => _activeProjectGoal;
@@ -276,26 +99,11 @@ class CairnAppState extends ChangeNotifier {
       _milestones.where((m) => m.status == 'Done').length;
 
   /// Computes a live match score based on user's skills & selected tracks.
-  int matchPercentForTeam(TeamItem team) {
-    int bonus = 0;
-    for (final track in _selectedTracks) {
-      if (track.toLowerCase().contains(team.track.toLowerCase()) ||
-          (team.track == 'Data' && track == 'Data & AI')) {
-        bonus += 3;
-      }
-    }
-    for (final need in team.needs) {
-      final cleanNeed = need.replaceFirst('Needs ', '').toLowerCase();
-      for (final skill in _skills) {
-        if (skill.level >= 50 &&
-            (cleanNeed.contains(skill.name.toLowerCase()) ||
-                skill.name.toLowerCase().contains(cleanNeed))) {
-          bonus += 4;
-        }
-      }
-    }
-    return (team.matchPercent - 4 + bonus).clamp(55, 99);
-  }
+  int matchPercentForTeam(TeamItem team) => TeamMatcher.matchPercent(
+        team: team,
+        skills: _skills,
+        tracks: _selectedTracks,
+      );
 
   // Chat
   late final List<ChatMessage> _chatMessages;
@@ -377,155 +185,207 @@ class CairnAppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setSkillLevel(String skillName, int level) {
-    final clamped = level.clamp(5, 100);
+  void setSkillLevel(
+    String skillName,
+    int level, {
+    String? track,
+  }) {
+    final clamped = level.clamp(5, 100).toInt();
     final idx = _skills.indexWhere(
-      (s) => s.name.toLowerCase() == skillName.toLowerCase(),
+      (skill) =>
+          skill.name.toLowerCase() == skillName.toLowerCase() &&
+          skill.track == track,
     );
     if (idx >= 0) {
       _skills[idx] = _skills[idx].copyWith(level: clamped);
     } else {
-      _skills.add(UserSkill(name: skillName.trim(), level: clamped));
+      _skills.add(
+        UserSkill(
+          name: skillName.trim(),
+          level: clamped,
+          track: track,
+        ),
+      );
     }
     notifyListeners();
   }
 
-  void addSkill(String name, {int initialLevel = 35}) {
+  void addSkill(
+    String name, {
+    int initialLevel = 35,
+    String? track,
+  }) {
     final trimmed = name.trim();
     if (trimmed.isEmpty) return;
     final exists = _skills.any(
-      (s) => s.name.toLowerCase() == trimmed.toLowerCase(),
+      (skill) =>
+          skill.name.toLowerCase() == trimmed.toLowerCase() &&
+          skill.track == track,
     );
     if (exists) return;
-    _skills.add(UserSkill(name: trimmed, level: initialLevel.clamp(5, 100)));
-    notifyListeners();
-  }
-
-  void removeSkill(String name) {
-    _skills.removeWhere((s) => s.name.toLowerCase() == name.toLowerCase());
-    notifyListeners();
-  }
-
-  void joinTeam(TeamItem team) {
-    _activeTeam = team;
-    _activeProjectTitle = '${team.name} MVP';
-    _activeProjectSubtitle =
-        'Deliver a production-ready ${team.track.toLowerCase()} solution covering ${team.needs.join(" & ").toLowerCase()}.';
-    _activeProjectGoal =
-        'Collaborate with ${team.members.map((m) => m.name).join(", ")} to ship every requirement in the locked brief before the fixed deadline.';
-    _daysLeft = 21;
-    _tasks = [
-      TaskItem(
-        title: 'Set up repo and team architecture',
-        assignee: firstName,
-        status: 'Done',
-      ),
-      TaskItem(
-        title: team.needs.isNotEmpty
-            ? 'Implement ${team.needs.first.replaceFirst("Needs ", "")} module'
-            : 'Build core API endpoints',
-        assignee: firstName,
-        status: 'In progress',
-      ),
-      TaskItem(
-        title: 'Build primary user flows & UI',
-        assignee: team.members.isNotEmpty ? team.members.first.name : 'Teammate',
-        status: 'To do',
-      ),
-    ];
-    _chatMessages.add(
-      ChatMessage(
-        sender: 'Cairn AI',
-        text:
-            '$firstName joined ${team.name}! Your brief and initial tasks are ready in the workspace.',
-        isAi: true,
-        timeLabel: _nowLabel(),
-      ),
-    );
-    _notifications.insert(
-      0,
-      AppNotification(
-        title: 'Joined ${team.name}',
-        subtitle: 'Workspace and brief are ready',
-        timeAgo: 'now',
-        icon: Icons.people_outline_rounded,
-        routeTarget: CairnRoutes.workspace,
+    _skills.add(
+      UserSkill(
+        name: trimmed,
+        level: initialLevel.clamp(5, 100).toInt(),
+        track: track,
       ),
     );
     notifyListeners();
   }
 
-  void createTeamAndBrief({
+  void removeSkill(String name, {String? track}) {
+    _skills.removeWhere(
+      (skill) =>
+          skill.name.toLowerCase() == name.toLowerCase() &&
+          skill.track == track,
+    );
+    notifyListeners();
+  }
+
+  /// Creates a recruiting team only. Project generation starts after the
+  /// creator accepts members and explicitly marks the team ready.
+  TeamItem createTeam({
     required String name,
-    required List<String> missingSkills,
     required int size,
   }) {
-    final cleanName = name.trim().isEmpty ? 'Inventory pulse' : name.trim();
+    final cleanName = name.trim().isEmpty ? 'New Cairn team' : name.trim();
+    final safeSize = size.clamp(2, 6).toInt();
+    final trackLabel = _selectedTracks.isEmpty
+        ? 'Open tech team'
+        : _selectedTracks.join(' · ');
     final newTeam = TeamItem(
       id: 'team-${DateTime.now().millisecondsSinceEpoch}',
       name: cleanName,
-      track: _selectedTracks.isNotEmpty ? _selectedTracks.first : 'Backend',
-      level: 'Intermediate',
+      track: trackLabel,
+      level: 'All levels',
       currentMembers: 1,
-      maxMembers: size,
-      matchPercent: 95,
-      needs: missingSkills.isEmpty
-          ? ['Needs Frontend']
-          : missingSkills.map((s) => 'Needs $s').toList(),
+      maxMembers: safeSize,
+      matchPercent: 75,
+      needs: const [],
       members: [
         TeamMember(
           name: firstName,
-          letter: firstName[0].toUpperCase(),
+          letter: firstName.isEmpty ? 'B' : firstName[0].toUpperCase(),
           color: CairnColors.avatarBlue,
-          role: _selectedTracks.isNotEmpty
-              ? _selectedTracks.join(' · ')
-              : 'Builder',
+          role: trackLabel == 'Open tech team' ? 'Builder' : trackLabel,
         ),
       ],
-      skillGapCovered: 95,
-      levelFit: 92,
-      availableHours: 85,
-      aiReason: 'Created by you around your strongest tracks.',
+      skillGapCovered: 0,
+      levelFit: 0,
+      availableHours: 0,
+      aiReason:
+          'Open to every tech track. Cairn analyzes accepted member profiles when the creator starts a project.',
     );
 
     _teams.insert(0, newTeam);
     _activeTeam = newTeam;
-    _activeProjectTitle = cleanName;
-    _activeProjectSubtitle =
-        'A focused ${newTeam.track.toLowerCase()} build designed for $size builders, combining your strengths with ${missingSkills.join(", ")}.';
-    _activeProjectGoal =
-        'Ship a working, tested MVP for $cleanName with clean documentation and one-command deployment.';
-    _briefRequirements = List.of(CairnDemoData.briefRequirements);
-    _daysLeft = 28;
-    _milestones = const [
-      MilestoneItem(title: 'Repo, schema, CI', status: 'In progress'),
-      MilestoneItem(title: 'Core API & integration', status: 'To do'),
-      MilestoneItem(title: 'UI polish & alerts', status: 'To do'),
-      MilestoneItem(title: 'Deploy and deliver', status: 'To do'),
-    ];
-    _tasks = [
-      TaskItem(
-        title: 'Initialize repository and architecture',
-        assignee: firstName,
-        status: 'In progress',
-      ),
-      const TaskItem(
-        title: 'Design API contract & database schema',
-        assignee: 'You',
-        status: 'To do',
-      ),
-    ];
+    _ownedTeamId = newTeam.id;
+    _hasActiveProject = false;
+    _activeProjectTitle = '';
+    _activeProjectSubtitle = '';
+    _activeProjectGoal = '';
+    _briefRequirements = [];
+    _daysLeft = 0;
+    _milestones = [];
+    _tasks = [];
+    _chatMessages.clear();
     _notifications.insert(
       0,
       AppNotification(
-        title: 'Your brief is ready',
-        subtitle: '$cleanName, locked',
+        title: 'Team created',
+        subtitle: 'Your team is recruiting. Review join requests when they arrive.',
+        timeAgo: 'now',
+        icon: Icons.people_outline_rounded,
+        routeTarget: CairnRoutes.shell,
+      ),
+    );
+    notifyListeners();
+    return newTeam;
+  }
+
+  /// Sends a join request without joining the team or starting its project.
+  bool requestToJoin(TeamItem team) {
+    if (team.currentMembers >= team.maxMembers) return false;
+    if (!_pendingJoinTeamIds.add(team.id)) return false;
+    _notifications.insert(
+      0,
+      AppNotification(
+        title: 'Join request sent',
+        subtitle: 'Your request to join ${team.name} is pending approval.',
+        timeAgo: 'now',
+        icon: Icons.hourglass_top_rounded,
+        routeTarget: CairnRoutes.shell,
+      ),
+    );
+    notifyListeners();
+    return true;
+  }
+
+  /// Backwards-compatible entry point; joining now means requesting approval.
+  void joinTeam(TeamItem team) {
+    requestToJoin(team);
+  }
+
+  /// Starts a demo brief only after the creator explicitly marks a team ready.
+  /// The live AI profile analysis and brief-generation service are not wired yet.
+  bool startProjectForActiveTeam() {
+    final team = _activeTeam;
+    if (team == null ||
+        _ownedTeamId != team.id ||
+        team.currentMembers < 2 ||
+        _hasActiveProject) {
+      return false;
+    }
+
+    _activeProjectTitle = 'Inventory Pulse';
+    _activeProjectSubtitle =
+        'Curated library blueprint preview for ${team.name}. Live AI adaptation to member profiles is not connected in this build.';
+    _activeProjectGoal =
+        'Build an inventory operations dashboard that imports sales data, tracks product stock, and helps a small retailer act on low-stock alerts.';
+    _briefRequirements = List.of(CairnDemoData.briefRequirements);
+    _daysLeft = 21;
+    _milestones = const [
+      MilestoneItem(title: 'Repository, schema, and CI', status: 'In progress'),
+      MilestoneItem(title: 'CSV import and stock API', status: 'To do'),
+      MilestoneItem(title: 'Dashboard and low-stock alerts', status: 'To do'),
+      MilestoneItem(title: 'Testing, deployment, and delivery', status: 'To do'),
+    ];
+    final members = team.members;
+    _tasks = [
+      TaskItem(
+        title: 'Confirm data model and initialize the repository',
+        assignee: members.first.name,
+        status: 'In progress',
+      ),
+      TaskItem(
+        title: 'Implement CSV import and stock API',
+        assignee: members.length > 1 ? members[1].name : members.first.name,
+        status: 'To do',
+      ),
+      TaskItem(
+        title: 'Build dashboard and low-stock alerts',
+        assignee: members.last.name,
+        status: 'To do',
+      ),
+      TaskItem(
+        title: 'Add automated tests and deployment guide',
+        assignee: members.first.name,
+        status: 'To do',
+      ),
+    ];
+    _hasActiveProject = true;
+    _notifications.insert(
+      0,
+      const AppNotification(
+        title: 'Project brief preview ready',
+        subtitle: 'Demo template · 21-day preview schedule',
         timeAgo: 'now',
         icon: Icons.auto_awesome_outlined,
         routeTarget: CairnRoutes.brief,
       ),
     );
     notifyListeners();
+    return true;
   }
 
   void cycleTaskStatus(int index) {
@@ -586,33 +446,34 @@ class CairnAppState extends ChangeNotifier {
     );
     notifyListeners();
 
-    if (!simulateReply) return;
+    final mentionsCairn = RegExp(
+      r'(^|\s)@cairn\b',
+      caseSensitive: false,
+    ).hasMatch(clean);
+    if (!simulateReply || !mentionsCairn) return;
 
     _replyTimer?.cancel();
     _replyTimer = Timer(const Duration(milliseconds: 550), () {
-      final lower = clean.toLowerCase();
-      final ChatMessage reply;
-      if (lower.contains('ai') ||
-          lower.contains('docker') ||
-          lower.contains('blocker') ||
-          lower.contains('deadline')) {
-        reply = ChatMessage(
-          sender: 'Cairn AI',
-          text:
-              'Reminder: $_daysLeft days left on $_activeProjectTitle. Keeping tests passing before Dockerizing will boost your review score.',
+      final prompt = clean
+          .replaceFirst(
+            RegExp(r'(^|\s)@cairn\b', caseSensitive: false),
+            '',
+          )
+          .trim()
+          .toLowerCase();
+      final response = prompt.contains('blocker') ||
+              prompt.contains('stuck') ||
+              prompt.contains('help')
+          ? 'Cairn preview: check the locked brief, identify the task blocking the next milestone, and agree on one small next action with its owner. This is a local preview response, not a live AI assessment.'
+          : 'Cairn preview: I can help interpret the locked brief and plan the next step. Live project-aware AI assistance is not connected in this build.';
+      _chatMessages.add(
+        ChatMessage(
+          sender: 'Cairn AI · Preview',
+          text: response,
           isAi: true,
           timeLabel: _nowLabel(),
-        );
-      } else {
-        reply = ChatMessage(
-          sender: _activeTeam?.members.isNotEmpty == true
-              ? _activeTeam!.members.first.name
-              : 'Sara',
-          text: 'Got it! Updating my task status in the workspace now.',
-          timeLabel: _nowLabel(),
-        );
-      }
-      _chatMessages.add(reply);
+        ),
+      );
       notifyListeners();
     });
   }
@@ -631,23 +492,10 @@ class CairnAppState extends ChangeNotifier {
     _demoLink = demoLink.trim();
     final met = _submittedChecks.where((c) => c).length;
     final total = _submittedChecks.length;
-    final briefScore = ((met / total) * 100).round();
-    final codeQuality = (76 + (met * 2)).clamp(70, 96);
-    final testsScore = met >= total ? 86 : 68;
-    final overall =
-        ((briefScore * 0.4 + codeQuality * 0.3 + testsScore * 0.2 + 100 * 0.1) /
-                10)
-            .clamp(5.0, 9.8);
-
-    final summary = ProjectReviewSummary(
+    final summary = ReviewScorer.score(
       projectTitle: _activeProjectTitle,
-      score: double.parse(overall.toStringAsFixed(1)),
       metCount: met,
       totalCount: total,
-      briefMatch: briefScore,
-      codeQuality: codeQuality,
-      testsScore: testsScore,
-      onTimeScore: 100,
     );
 
     final existingIdx = _verifiedReviews.indexWhere(
@@ -706,7 +554,31 @@ class CairnAppState extends ChangeNotifier {
 
   void updateJoinRequestStatus(int index, String status) {
     if (index < 0 || index >= _joinRequests.length) return;
-    _joinRequests[index] = _joinRequests[index].copyWith(status: status);
+    final request = _joinRequests[index];
+    if (request.status != 'Pending') return;
+
+    _joinRequests[index] = request.copyWith(status: status);
+
+    final team = _activeTeam;
+    if (status == 'Accepted' &&
+        team != null &&
+        _ownedTeamId == team.id &&
+        request.teamName.trim().toLowerCase() == team.name.trim().toLowerCase() &&
+        team.currentMembers < team.maxMembers) {
+      final member = TeamMember(
+        name: request.applicantName,
+        letter: request.letter,
+        color: request.color,
+        role: request.trackAndSkill,
+      );
+      final updatedTeam = team.copyWith(
+        currentMembers: team.currentMembers + 1,
+        members: [...team.members, member],
+      );
+      _activeTeam = updatedTeam;
+      final teamIndex = _teams.indexWhere((item) => item.id == team.id);
+      if (teamIndex >= 0) _teams[teamIndex] = updatedTeam;
+    }
     notifyListeners();
   }
 

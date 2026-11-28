@@ -161,7 +161,7 @@ class ProfileScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 24),
                 CairnSectionHeader(
-                  title: 'STRENGTHS',
+                  title: 'SELF-REPORTED STRENGTHS',
                   actionLabel: 'Edit skills',
                   onActionTap: () =>
                       Navigator.of(context).pushNamed(CairnRoutes.skills),
@@ -184,6 +184,7 @@ class ProfileScreen extends StatelessWidget {
                             for (final s in strengths)
                               _SkillScoreRow(
                                 name: s.name,
+                                track: s.track,
                                 score: s.level,
                                 color: CairnColors.primary,
                               ),
@@ -192,7 +193,7 @@ class ProfileScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 24),
                 CairnSectionHeader(
-                  title: 'GAPS',
+                  title: 'DEVELOPMENT AREAS · SELF-REPORTED',
                   actionLabel: 'Fix these',
                   onActionTap: () => onSwitchTab(CairnTab.learn),
                 ),
@@ -214,6 +215,7 @@ class ProfileScreen extends StatelessWidget {
                             for (final g in gaps)
                               _SkillScoreRow(
                                 name: g.name,
+                                track: g.track,
                                 score: g.level,
                                 color: CairnColors.amberBadgeText,
                               ),
@@ -221,7 +223,7 @@ class ProfileScreen extends StatelessWidget {
                         ),
                 ),
                 const SizedBox(height: 24),
-                const CairnSectionHeader(title: 'VERIFIED PROJECTS'),
+                const CairnSectionHeader(title: 'PROJECT REVIEWS · PREVIEW'),
                 const SizedBox(height: 12),
                 for (final rev in reviews) ...[
                   CairnCard(
@@ -239,7 +241,7 @@ class ProfileScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                'Delivered as briefed · ${rev.metCount} of ${rev.totalCount} requirements met',
+                                'Demo checklist · ${rev.metCount} of ${rev.totalCount} items checked',
                                 style: CairnTypography.body(
                                   color: CairnColors.textSecondary,
                                 ),
@@ -249,7 +251,7 @@ class ProfileScreen extends StatelessWidget {
                         ),
                         const SizedBox(width: 10),
                         CairnBadge(
-                          label: '${rev.score.toStringAsFixed(1)} / 10',
+                          label: 'Preview ${rev.score.toStringAsFixed(1)} / 10',
                           tone: CairnBadgeTone.emerald,
                         ),
                       ],
@@ -348,11 +350,13 @@ class _StatCard extends StatelessWidget {
 class _SkillScoreRow extends StatelessWidget {
   const _SkillScoreRow({
     required this.name,
+    this.track,
     required this.score,
     required this.color,
   });
 
   final String name;
+  final String? track;
   final int score;
   final Color color;
 
@@ -364,7 +368,21 @@ class _SkillScoreRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 104,
-            child: Text(name, style: CairnTypography.bodyLarge()),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name, style: CairnTypography.bodyLarge()),
+                if (track != null)
+                  Text(
+                    track!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: CairnTypography.label(
+                      color: CairnColors.textSecondary,
+                    ),
+                  ),
+              ],
+            ),
           ),
           Expanded(
             child: CairnProgressBar(

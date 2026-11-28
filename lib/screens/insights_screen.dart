@@ -50,7 +50,7 @@ class InsightsScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'Ranked from your skills, your team\'s brief and this week\'s market.',
+                            'Prioritized from your current skills and project activity. Evidence-backed recommendations will grow as you complete projects.',
                             style: CairnTypography.bodyLarge(
                               color: CairnColors.textSecondary,
                             ),
@@ -156,49 +156,34 @@ class InsightsScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 CairnCard(
                   padding: const EdgeInsets.all(16),
-                  child: Column(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          const CairnIconBox(
-                            child: Icon(
-                              Icons.article_outlined,
-                              size: 18,
-                              color: CairnColors.textSecondary,
-                            ),
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Text(
-                              'Python backend roles up 18% in Cairo this quarter',
+                      const CairnIconBox(
+                        child: Icon(
+                          Icons.insights_outlined,
+                          size: 18,
+                          color: CairnColors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Verified market data is coming later',
                               style: CairnTypography.bodyLarge(),
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      const Divider(
-                        height: 1,
-                        color: CairnColors.borderSubtle,
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          const CairnIconBox(
-                            child: Icon(
-                              Icons.trending_up_rounded,
-                              size: 18,
-                              color: CairnColors.primary,
+                            const SizedBox(height: 6),
+                            Text(
+                              'Cairn will show hiring trends only when they are backed by dated, traceable sources. We do not display estimated market percentages as facts.',
+                              style: CairnTypography.body(
+                                color: CairnColors.textSecondary,
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Text(
-                              'Docker and automated tests appear in 62% of junior backend briefs',
-                              style: CairnTypography.bodyLarge(),
-                            ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ],
                   ),

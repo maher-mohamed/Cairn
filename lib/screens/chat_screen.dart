@@ -28,7 +28,7 @@ class _ChatScreenState extends State<ChatScreen> {
   static const _quickPrompts = [
     'Status update?',
     'Who is on Docker?',
-    '@Cairn AI check blockers',
+    '@Cairn help me identify blockers',
   ];
 
   @override
@@ -162,6 +162,22 @@ class _ChatScreenState extends State<ChatScreen> {
                     avatarColor: _avatarColorFor(m.sender, state.activeTeam),
                   );
                 },
+              ),
+            ),
+            // Cairn is mention-only. The current local reply is a clearly labelled preview.
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: CairnSpacing.screenHorizontal,
+                vertical: 4,
+              ),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Mention @Cairn when you need help with the brief or a blocker.',
+                  style: CairnTypography.label(
+                    color: CairnColors.textMuted,
+                  ),
+                ),
               ),
             ),
             // Quick suggestion chips
@@ -381,17 +397,21 @@ class _IncomingBubble extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
-                    mainAxisSize: MainAxisSize.min,
+                    mainAxisSize: MainAxisSize.max,
                     children: [
                       if (message.isAi) ...[
                         const CairnSparkleIcon(size: 14),
                         const SizedBox(width: 5),
                       ],
-                      Text(
-                        message.sender,
-                        style: CairnTypography.subtitle(
-                          color: CairnColors.primary,
-                        ).copyWith(fontSize: 13.5),
+                      Flexible(
+                        child: Text(
+                          message.sender,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: CairnTypography.subtitle(
+                            color: CairnColors.primary,
+                          ).copyWith(fontSize: 13.5),
+                        ),
                       ),
                     ],
                   ),

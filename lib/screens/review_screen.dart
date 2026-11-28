@@ -11,7 +11,7 @@ import '../widgets/cairn_bottom_nav.dart';
 import '../widgets/cairn_buttons.dart';
 import '../widgets/cairn_cards.dart';
 
-/// Screen 13: AI review and rating breakdown synced with submitted requirements.
+/// Screen 13: Project review preview breakdown synced with submitted requirements.
 class ReviewScreen extends StatelessWidget {
   const ReviewScreen({super.key});
 
@@ -28,7 +28,7 @@ class ReviewScreen extends StatelessWidget {
           child: Column(
             children: [
               CairnTopBar.title(
-                title: 'AI review and rating',
+                title: 'Project review preview',
                 showBack: true,
                 hasUnreadNotifications: state.hasUnreadNotifications,
                 onBellTap: () =>
@@ -54,7 +54,7 @@ class ReviewScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Submit your completed project and requirements to receive an AI review and verified score rating.',
+                          'Project review previews are currently based on demo checklist data. Evidence-based AI assessment will be available after the evaluation service is connected.',
                           style: CairnTypography.body(
                             color: CairnColors.textSecondary,
                           ),
@@ -101,7 +101,7 @@ class ReviewScreen extends StatelessWidget {
         child: Column(
           children: [
             CairnTopBar.title(
-              title: 'AI review and rating',
+              title: 'Project review preview',
               showBack: true,
               hasUnreadNotifications: state.hasUnreadNotifications,
               onBellTap: () =>
@@ -130,12 +130,12 @@ class ReviewScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Delivered as briefed',
+                                  'Sample evaluation',
                                   style: CairnTypography.title(),
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  '${review.projectTitle} · ${review.metCount} of ${review.totalCount} requirements met, on time.',
+                                  '${review.projectTitle} · ${review.metCount} of ${review.totalCount} checklist items were self-checked. This is a demo score, not a verified AI assessment.',
                                   style: CairnTypography.body(
                                     color: CairnColors.textSecondary,
                                   ),
@@ -147,7 +147,7 @@ class ReviewScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 24),
-                    const CairnSectionHeader(title: 'BREAKDOWN'),
+                    const CairnSectionHeader(title: 'DEMO SCORE BREAKDOWN'),
                     const SizedBox(height: 12),
                     CairnCard(
                       padding: const EdgeInsets.symmetric(
@@ -192,7 +192,12 @@ class ReviewScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 24),
-                    const CairnSectionHeader(title: 'YOUR CONTRIBUTION'),
+                    const CairnSectionHeader(title: 'SAMPLE CONTRIBUTION SPLIT'),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Illustrative demo values only. Individual contribution is not verified until GitHub activity, task history, and role-appropriate artifacts are connected.',
+                      style: CairnTypography.body(color: CairnColors.textSecondary),
+                    ),
                     const SizedBox(height: 12),
                     CairnCard(
                       padding: const EdgeInsets.symmetric(

@@ -59,12 +59,12 @@ class BriefScreen extends StatelessWidget {
                               runSpacing: 8,
                               children: const [
                                 CairnBadge(
-                                  label: 'Written by Cairn AI',
+                                  label: 'Cairn brief preview · demo template',
                                   tone: CairnBadgeTone.emerald,
                                   leading: CairnSparkleIcon(size: 14),
                                 ),
                                 CairnBadge(
-                                  label: 'Locked',
+                                  label: 'Preview locked',
                                   tone: CairnBadgeTone.red,
                                   leading: Icon(
                                     Icons.lock_outline_rounded,

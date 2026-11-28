@@ -12,7 +12,7 @@ import '../widgets/cairn_cards.dart';
 import '../widgets/cairn_inputs.dart';
 import '../widgets/cairn_logo.dart';
 
-/// Screen 08: Start a team & generate a live Cairn AI brief.
+/// Screen 08: Create a recruiting team.
 class CreateTeamScreen extends StatefulWidget {
   const CreateTeamScreen({super.key});
 
@@ -22,16 +22,8 @@ class CreateTeamScreen extends StatefulWidget {
 
 class _CreateTeamScreenState extends State<CreateTeamScreen> {
   final _nameCtrl = TextEditingController(text: 'Inventory pulse');
-  final Set<String> _missingSkills = {'Frontend', 'UI design'};
   int _teamSize = 4;
 
-  static const _missingOptions = [
-    'Frontend',
-    'UI design',
-    'Mobile',
-    'DevOps',
-    'Machine learning',
-  ];
 
   @override
   void dispose() {
@@ -42,9 +34,7 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
   @override
   Widget build(BuildContext context) {
     final state = CairnStateScope.of(context);
-    final userTracks = state.selectedTracks.isEmpty
-        ? const ['Backend', 'Data & AI']
-        : state.selectedTracks.toList();
+    final userTracks = state.selectedTracks.toList()..sort();
 
     return Scaffold(
       backgroundColor: CairnColors.background,
@@ -53,7 +43,7 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
         child: Column(
           children: [
             CairnTopBar.title(
-              title: 'Start a team',
+              title: 'Create a team',
               showBack: true,
               hasUnreadNotifications: state.hasUnreadNotifications,
               onBellTap: () =>
@@ -71,7 +61,7 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Start a team',
+                      'Create a team',
                       style: CairnTypography.displayMedium(),
                     ),
                     const SizedBox(height: 16),
@@ -81,47 +71,56 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
                     ),
                     const SizedBox(height: 22),
                     CairnSectionHeader(
-                      title: 'SKILLS YOU BRING',
+                      title: 'YOUR TRACKS · PROFILE CONTEXT',
                       actionLabel: 'Edit skills',
                       onActionTap: () =>
                           Navigator.of(context).pushNamed(CairnRoutes.skills),
                     ),
                     const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: userTracks
-                          .map(
-                            (track) => CairnBadge(
-                              label: track,
-                              tone: CairnBadgeTone.emerald,
-                            ),
-                          )
-                          .toList(),
-                    ),
+                    if (userTracks.isEmpty)
+                      Text(
+                        'No tracks added yet. You can still create a team and update your profile later.',
+                        style: CairnTypography.body(
+                          color: CairnColors.textSecondary,
+                        ),
+                      )
+                    else
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: userTracks
+                            .map(
+                              (track) => CairnBadge(
+                                label: track,
+                                tone: CairnBadgeTone.emerald,
+                              ),
+                            )
+                            .toList(),
+                      ),
                     const SizedBox(height: 22),
-                    const CairnSectionHeader(title: 'SKILLS YOU ARE MISSING'),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 10,
-                      children: _missingOptions.map((skill) {
-                        final selected = _missingSkills.contains(skill);
-                        return CairnSelectChip(
-                          label: skill,
-                          selected: selected,
-                          showCheckWhenSelected: true,
-                          onTap: () {
-                            setState(() {
-                              if (selected) {
-                                _missingSkills.remove(skill);
-                              } else {
-                                _missingSkills.add(skill);
-                              }
-                            });
-                          },
-                        );
-                      }).toList(),
+                    CairnCard(
+                      padding: const EdgeInsets.all(16),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const CairnIconBox(
+                            child: Icon(
+                              Icons.groups_2_outlined,
+                              size: 18,
+                              color: CairnColors.primary,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              'Your team is open to people from every tech track. You do not choose required skills. After you approve members and mark the team ready, Cairn analyzes all accepted profiles before preparing the project brief.',
+                              style: CairnTypography.body(
+                                color: CairnColors.textSecondary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 24),
                     const CairnSectionHeader(title: 'TEAM SIZE'),
@@ -175,12 +174,12 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Next, Cairn AI writes the brief',
+                                  'The brief comes after the team is ready',
                                   style: CairnTypography.subtitle(),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  'It picks a real project that fits $_teamSize people and the skills in this team. You do not choose the idea.',
+                                  'After you approve members and mark the team ready, Cairn will analyze their profiles and generate the project brief. Live AI generation is not connected in this prototype yet.',
                                   style: CairnTypography.body(
                                     color: CairnColors.textSecondary,
                                   ),
@@ -193,18 +192,21 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
                     ),
                     const SizedBox(height: 24),
                     CairnPrimaryButton(
-                      label: 'Create team and get brief',
-                      leading: const CairnSparkleIcon(
+                      label: 'Create recruiting team',
+                      leading: const Icon(
+                        Icons.group_add_outlined,
                         size: 18,
                         color: CairnColors.onPrimary,
                       ),
                       onPressed: () {
-                        state.createTeamAndBrief(
+                        final team = state.createTeam(
                           name: _nameCtrl.text,
-                          missingSkills: _missingSkills.toList(),
                           size: _teamSize,
                         );
-                        Navigator.of(context).pushNamed(CairnRoutes.brief);
+                        Navigator.of(context).pushNamed(
+                          CairnRoutes.teamDetail,
+                          arguments: team,
+                        );
                       },
                     ),
                   ],

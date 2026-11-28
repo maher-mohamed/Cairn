@@ -92,10 +92,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 onPageChanged: (index) => setState(() => _pageIndex = index),
                 children: const [
                   _OnboardingSlide(
-                    eyebrow: 'SKILL-FIRST MATCHING',
-                    title: 'Join teams that actually need your skills',
+                    eyebrow: 'OPEN TEAM BUILDING',
+                    title: 'Build with people across tech',
                     description:
-                        'Rate what you know and Cairn matches you with real teams missing your exact stack—no random group chats.',
+                        'Create a team or request to join any open team, whatever your tech track. Team creators review and approve every request.',
                     illustration: _MatchPreviewGraphic(),
                   ),
                   _OnboardingSlide(
@@ -109,7 +109,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     eyebrow: 'VERIFIED GROWTH',
                     title: 'Ship real projects.\nGrow what matters.',
                     description:
-                        'Get AI code & delivery reviews out of 10, unlock personalized learning insights, and qualify for paid company projects.',
+                        'Build an evidence-backed project history, understand what you do well, and see the next skills to develop.',
                     illustration: _GrowthPreviewGraphic(),
                   ),
                 ],
