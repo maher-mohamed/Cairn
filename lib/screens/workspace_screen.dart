@@ -108,7 +108,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
   @override
   Widget build(BuildContext context) {
     final state = CairnStateScope.of(context);
-    if (state.activeTeam == null) {
+    if (state.activeTeam == null || !state.hasActiveProject) {
       return Column(
         children: [
           CairnTopBar.brand(
@@ -130,13 +130,15 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'No active project workspace',
+                      state.activeTeam == null ? 'No active project workspace' : 'Your team is still recruiting',
                       style: CairnTypography.headline(),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Join a team or start your own project team to collaborate on tasks, milestones, and briefs.',
+                      state.activeTeam == null
+                          ? 'Request to join an open team or create a team of your own.'
+                          : 'Your team needs accepted members before the creator can start a project. The workspace and brief will appear after the team is ready.',
                       style: CairnTypography.body(
                         color: CairnColors.textSecondary,
                       ),
@@ -145,16 +147,25 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
                     const SizedBox(height: 24),
                     ElevatedButton(
                       onPressed: () {
-                        Navigator.of(context).pushNamed(
-                          CairnRoutes.shell,
-                          arguments: CairnTab.teams,
-                        );
+                        if (state.activeTeam != null) {
+                          Navigator.of(context).pushNamed(
+                            CairnRoutes.teamDetail,
+                            arguments: state.activeTeam,
+                          );
+                        } else {
+                          Navigator.of(context).pushNamed(
+                            CairnRoutes.shell,
+                            arguments: CairnTab.teams,
+                          );
+                        }
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: CairnColors.primary,
                         foregroundColor: CairnColors.background,
                       ),
-                      child: const Text('Explore teams'),
+                      child: Text(
+                        state.activeTeam == null ? 'Explore teams' : 'Manage team',
+                      ),
                     ),
                   ],
                 ),
