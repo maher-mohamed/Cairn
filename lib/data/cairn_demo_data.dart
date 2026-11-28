@@ -46,6 +46,28 @@ class TeamItem {
   final int levelFit;
   final int availableHours;
   final String aiReason;
+
+  TeamItem copyWith({
+    int? currentMembers,
+    int? maxMembers,
+    List<TeamMember>? members,
+  }) {
+    return TeamItem(
+      id: id,
+      name: name,
+      track: track,
+      level: level,
+      currentMembers: currentMembers ?? this.currentMembers,
+      maxMembers: maxMembers ?? this.maxMembers,
+      matchPercent: matchPercent,
+      needs: needs,
+      members: members ?? this.members,
+      skillGapCovered: skillGapCovered,
+      levelFit: levelFit,
+      availableHours: availableHours,
+      aiReason: aiReason,
+    );
+  }
 }
 
 class MilestoneItem {
