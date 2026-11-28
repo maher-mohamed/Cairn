@@ -28,7 +28,7 @@ class _ChatScreenState extends State<ChatScreen> {
   static const _quickPrompts = [
     'Status update?',
     'Who is on Docker?',
-    '@Cairn AI check blockers',
+    '@Cairn help me identify blockers',
   ];
 
   @override
@@ -162,6 +162,22 @@ class _ChatScreenState extends State<ChatScreen> {
                     avatarColor: _avatarColorFor(m.sender, state.activeTeam),
                   );
                 },
+              ),
+            ),
+            // Cairn is mention-only. The current local reply is a clearly labelled preview.
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: CairnSpacing.screenHorizontal,
+                vertical: 4,
+              ),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Mention @Cairn when you need help with the brief or a blocker.',
+                  style: CairnTypography.label(
+                    color: CairnColors.textMuted,
+                  ),
+                ),
               ),
             ),
             // Quick suggestion chips
