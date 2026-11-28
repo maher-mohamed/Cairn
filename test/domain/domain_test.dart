@@ -235,7 +235,7 @@ void main() {
         (request) => request.teamName.toLowerCase() == team.name.toLowerCase(),
       );
 
-      expect(requestIndex, isNonNegative);
+      expect(requestIndex, greaterThanOrEqualTo(0));
       state.updateJoinRequestStatus(requestIndex, 'Accepted');
 
       expect(state.activeTeam?.currentMembers, 2);
