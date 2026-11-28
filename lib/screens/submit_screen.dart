@@ -79,7 +79,7 @@ class _SubmitScreenState extends State<SubmitScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Cairn AI checks ${state.activeProjectTitle} against every line of the brief ($metCount of ${reqs.length} ready).',
+                      'Use this checklist to prepare your submission ($metCount of ${reqs.length} checked). These self-checks are not proof of completion; evidence-based AI review is not connected in this build.',
                       style: CairnTypography.bodyLarge(
                         color: CairnColors.textSecondary,
                       ),
@@ -165,7 +165,7 @@ class _SubmitScreenState extends State<SubmitScreen> {
                     ),
                     const SizedBox(height: 16),
                     CairnPrimaryButton(
-                      label: 'Submit for AI review',
+                      label: 'Save demo submission',
                       leading: const Icon(
                         Icons.send_outlined,
                         size: 18,
