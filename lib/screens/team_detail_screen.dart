@@ -22,6 +22,8 @@ class TeamDetailScreen extends StatelessWidget {
     final state = CairnStateScope.of(context);
     final t = team ?? state.teams.first;
     final isCurrentTeam = state.activeTeam?.id == t.id;
+    final isCreator = state.isTeamCreator(t.id);
+    final hasRequested = state.hasRequestedToJoin(t.id);
     final matchPct = state.matchPercentForTeam(t);
 
     return Scaffold(
@@ -62,7 +64,7 @@ class TeamDetailScreen extends StatelessWidget {
                                 ),
                               ),
                               CairnBadge(
-                                label: '$matchPct% match',
+                                label: '$matchPct% profile fit',
                                 tone: CairnBadgeTone.emerald,
                               ),
                             ],
@@ -75,23 +77,17 @@ class TeamDetailScreen extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 14),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: t.needs
-                                .map(
-                                  (n) => CairnBadge(
-                                    label: n,
-                                    tone: CairnBadgeTone.amber,
-                                  ),
-                                )
-                                .toList(),
+                          Text(
+                            'Open to every tech track. The team creator reviews join requests and decides when the team is ready to start.',
+                            style: CairnTypography.body(
+                              color: CairnColors.textSecondary,
+                            ),
                           ),
                         ],
                       ),
                     ),
                     const SizedBox(height: 22),
-                    const CairnSectionHeader(title: 'WHY YOU FIT, SAYS CAIRN AI'),
+                    const CairnSectionHeader(title: 'PROFILE FIT · ADVISORY ONLY'),
                     const SizedBox(height: 12),
                     CairnCard(
                       padding: const EdgeInsets.all(18),
@@ -99,22 +95,22 @@ class TeamDetailScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           _FitRow(
-                            label: 'Skill gap covered',
+                            label: 'Track relevance',
                             percent: t.skillGapCovered,
                           ),
                           const SizedBox(height: 16),
                           _FitRow(
-                            label: 'Level fit',
+                            label: 'Experience context',
                             percent: t.levelFit,
                           ),
                           const SizedBox(height: 16),
                           _FitRow(
-                            label: 'Available hours',
+                            label: 'Availability context',
                             percent: t.availableHours,
                           ),
                           const SizedBox(height: 16),
                           Text(
-                            t.aiReason,
+                            'Profile fit is a discovery hint only. It is not a requirement or an admission filter. Every tech track can request to join.',
                             style: CairnTypography.body(
                               color: CairnColors.textSecondary,
                             ),
@@ -125,9 +121,11 @@ class TeamDetailScreen extends StatelessWidget {
                     const SizedBox(height: 22),
                     CairnSectionHeader(
                       title: 'MEMBERS',
-                      actionLabel: 'Join requests',
-                      onActionTap: () => Navigator.of(context)
-                          .pushNamed(CairnRoutes.joinRequests),
+                      actionLabel: isCreator ? 'Join requests' : null,
+                      onActionTap: isCreator
+                          ? () => Navigator.of(context)
+                              .pushNamed(CairnRoutes.joinRequests)
+                          : null,
                     ),
                     const SizedBox(height: 12),
                     CairnCard(
@@ -180,24 +178,43 @@ class TeamDetailScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 20),
                     CairnPrimaryButton(
-                      label: isCurrentTeam ? 'Open workspace' : 'Join team',
-                      onPressed: () {
-                        if (!isCurrentTeam) {
-                          state.joinTeam(t);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'Joined ${t.name}! Opening workspace.',
-                              ),
-                            ),
-                          );
-                        }
-                        Navigator.of(context).pushNamedAndRemoveUntil(
-                          CairnRoutes.shell,
-                          (r) => false,
-                          arguments: CairnTab.project,
-                        );
-                      },
+                      label: isCurrentTeam
+                          ? (state.hasActiveProject
+                              ? 'Open workspace'
+                              : 'Start project')
+                          : (hasRequested ? 'Request pending' : 'Request to join'),
+                      onPressed: isCurrentTeam
+                          ? (state.hasActiveProject
+                              ? () => Navigator.of(context).pushNamedAndRemoveUntil(
+                                    CairnRoutes.shell,
+                                    (r) => false,
+                                    arguments: CairnTab.project,
+                                  )
+                              : (t.currentMembers < 2
+                                  ? null
+                                  : () {
+                                      final started =
+                                          state.startProjectForActiveTeam();
+                                      if (started) {
+                                        Navigator.of(context).pushNamed(
+                                          CairnRoutes.brief,
+                                        );
+                                      }
+                                    }))
+                          : (hasRequested
+                              ? null
+                              : () {
+                                  final sent = state.requestToJoin(t);
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        sent
+                                            ? 'Join request sent to ${t.name}. The creator must approve it.'
+                                            : 'This team is full or you already requested to join.',
+                                      ),
+                                    ),
+                                  );
+                                }),
                     ),
                   ],
                 ),
