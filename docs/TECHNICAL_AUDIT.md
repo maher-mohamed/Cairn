@@ -95,7 +95,7 @@ The Insights screen contains hard-coded hiring/demand percentages without dated 
 
 ## Validation status
 
-No local Flutter SDK/build environment is available through the connected repository session, and repository files cannot be compiled merely by reading them. A CI workflow is being added so GitHub Actions can run `flutter analyze` and `flutter test`. Until that workflow succeeds, the branch must be described as **not yet build-verified**.
+No local Flutter SDK/build environment is available through the connected repository session, and repository files cannot be compiled merely by reading them. A GitHub Actions workflow is now configured to run `flutter analyze` and `flutter test`, but no successful run has been observed yet. Until it succeeds, the branch must be described as **not yet build-verified**.
 
 ## Recommended order of work
 
