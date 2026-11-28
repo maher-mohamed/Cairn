@@ -388,33 +388,34 @@ class CairnAppState extends ChangeNotifier {
     );
     notifyListeners();
 
-    if (!simulateReply) return;
+    final mentionsCairn = RegExp(
+      r'(^|\\s)@cairn\\b',
+      caseSensitive: false,
+    ).hasMatch(clean);
+    if (!simulateReply || !mentionsCairn) return;
 
     _replyTimer?.cancel();
     _replyTimer = Timer(const Duration(milliseconds: 550), () {
-      final lower = clean.toLowerCase();
-      final ChatMessage reply;
-      if (lower.contains('ai') ||
-          lower.contains('docker') ||
-          lower.contains('blocker') ||
-          lower.contains('deadline')) {
-        reply = ChatMessage(
-          sender: 'Cairn AI',
-          text:
-              'Reminder: $_daysLeft days left on $_activeProjectTitle. Keeping tests passing before Dockerizing will boost your review score.',
+      final prompt = clean
+          .replaceFirst(
+            RegExp(r'(^|\\s)@cairn\\b', caseSensitive: false),
+            '',
+          )
+          .trim()
+          .toLowerCase();
+      final response = prompt.contains('blocker') ||
+              prompt.contains('stuck') ||
+              prompt.contains('help')
+          ? 'Cairn preview: check the locked brief, identify the task blocking the next milestone, and agree on one small next action with its owner. This is a local preview response, not a live AI assessment.'
+          : 'Cairn preview: I can help interpret the locked brief and plan the next step. Live project-aware AI assistance is not connected in this build.';
+      _chatMessages.add(
+        ChatMessage(
+          sender: 'Cairn AI · Preview',
+          text: response,
           isAi: true,
           timeLabel: _nowLabel(),
-        );
-      } else {
-        reply = ChatMessage(
-          sender: _activeTeam?.members.isNotEmpty == true
-              ? _activeTeam!.members.first.name
-              : 'Sara',
-          text: 'Got it! Updating my task status in the workspace now.',
-          timeLabel: _nowLabel(),
-        );
-      }
-      _chatMessages.add(reply);
+        ),
+      );
       notifyListeners();
     });
   }
