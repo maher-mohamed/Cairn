@@ -62,7 +62,7 @@ flutter run
 
 ## Quality gate
 
-GitHub Actions runs static analysis and tests on pushes and pull requests. A green CI run is required before merging changes.
+A GitHub Actions workflow is configured to run static analysis and tests on pushes and pull requests. Its first run has not yet been verified; a green CI run is required before merging changes.
 
 ## Security and licensing
 
