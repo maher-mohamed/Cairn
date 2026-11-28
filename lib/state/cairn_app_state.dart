@@ -185,32 +185,60 @@ class CairnAppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setSkillLevel(String skillName, int level) {
-    final clamped = level.clamp(5, 100);
+  void setSkillLevel(
+    String skillName,
+    int level, {
+    String? track,
+  }) {
+    final clamped = level.clamp(5, 100).toInt();
     final idx = _skills.indexWhere(
-      (s) => s.name.toLowerCase() == skillName.toLowerCase(),
+      (skill) =>
+          skill.name.toLowerCase() == skillName.toLowerCase() &&
+          skill.track == track,
     );
     if (idx >= 0) {
       _skills[idx] = _skills[idx].copyWith(level: clamped);
     } else {
-      _skills.add(UserSkill(name: skillName.trim(), level: clamped));
+      _skills.add(
+        UserSkill(
+          name: skillName.trim(),
+          level: clamped,
+          track: track,
+        ),
+      );
     }
     notifyListeners();
   }
 
-  void addSkill(String name, {int initialLevel = 35}) {
+  void addSkill(
+    String name, {
+    int initialLevel = 35,
+    String? track,
+  }) {
     final trimmed = name.trim();
     if (trimmed.isEmpty) return;
     final exists = _skills.any(
-      (s) => s.name.toLowerCase() == trimmed.toLowerCase(),
+      (skill) =>
+          skill.name.toLowerCase() == trimmed.toLowerCase() &&
+          skill.track == track,
     );
     if (exists) return;
-    _skills.add(UserSkill(name: trimmed, level: initialLevel.clamp(5, 100)));
+    _skills.add(
+      UserSkill(
+        name: trimmed,
+        level: initialLevel.clamp(5, 100).toInt(),
+        track: track,
+      ),
+    );
     notifyListeners();
   }
 
-  void removeSkill(String name) {
-    _skills.removeWhere((s) => s.name.toLowerCase() == name.toLowerCase());
+  void removeSkill(String name, {String? track}) {
+    _skills.removeWhere(
+      (skill) =>
+          skill.name.toLowerCase() == name.toLowerCase() &&
+          skill.track == track,
+    );
     notifyListeners();
   }
 
