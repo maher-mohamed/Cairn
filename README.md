@@ -18,7 +18,7 @@ Members create or join teams, work through a project brief tailored to the team'
 8. Cairn evaluates the team and each member from evidence.
 9. Verified evidence updates skill levels and personalized Insights.
 
-See [Product Specification](docs/PRODUCT_SPEC.md) for the agreed product behavior and [Repository Audit](docs/TECHNICAL_AUDIT.md) for the current implementation gaps.
+Read the [Product Specification](docs/PRODUCT_SPEC.md), [Repository Audit](docs/TECHNICAL_AUDIT.md), [AI Service Contract](docs/AI_SERVICE_CONTRACT.md), and [Firestore Data Model](docs/FIRESTORE_DATA_MODEL.md) for the product rules, known gaps, and proposed backend architecture.
 
 ## Technology
 
@@ -45,6 +45,8 @@ test/
 docs/
   PRODUCT_SPEC.md
   TECHNICAL_AUDIT.md
+  AI_SERVICE_CONTRACT.md
+  FIRESTORE_DATA_MODEL.md
 ```
 
 ## Run locally
