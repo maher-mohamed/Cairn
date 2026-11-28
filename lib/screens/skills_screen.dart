@@ -216,7 +216,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
                     const SizedBox(height: 12),
                     if (selectedTracks.isNotEmpty) ...[
                       DropdownButtonFormField<String>(
-                        value: selectedTrack,
+                        initialValue: selectedTrack,
                         decoration: const InputDecoration(
                           labelText: 'Add this skill to',
                         ),
