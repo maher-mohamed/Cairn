@@ -3,106 +3,16 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/cairn_demo_data.dart';
+import '../domain/learning_engine.dart';
+import '../domain/review_scorer.dart';
+import '../domain/skill_analysis.dart';
+import '../domain/team_matcher.dart';
+import '../models/models.dart';
 import '../navigation/cairn_routes.dart';
 import '../theme/cairn_colors.dart';
 
-class UserSkill {
-  const UserSkill({
-    required this.name,
-    required this.level,
-  });
-
-  final String name;
-  final int level; // 0..100
-
-  String get label {
-    if (level >= 72) return 'Advanced';
-    if (level >= 45) return 'Intermediate';
-    return 'Beginner';
-  }
-
-  UserSkill copyWith({String? name, int? level}) => UserSkill(
-        name: name ?? this.name,
-        level: level ?? this.level,
-      );
-}
-
-class LearningRecommendation {
-  const LearningRecommendation({
-    required this.rank,
-    required this.title,
-    required this.priority,
-    required this.description,
-    required this.isHighPriority,
-  });
-
-  final int rank;
-  final String title;
-  final String priority;
-  final String description;
-  final bool isHighPriority;
-}
-
-class MentorBooking {
-  const MentorBooking({
-    required this.mentor,
-    required this.slot,
-    required this.topic,
-  });
-
-  final MentorItem mentor;
-  final String slot;
-  final String topic;
-}
-
-class ProjectReviewSummary {
-  const ProjectReviewSummary({
-    required this.projectTitle,
-    required this.score,
-    required this.metCount,
-    required this.totalCount,
-    required this.briefMatch,
-    required this.codeQuality,
-    required this.testsScore,
-    required this.onTimeScore,
-  });
-
-  final String projectTitle;
-  final double score;
-  final int metCount;
-  final int totalCount;
-  final int briefMatch;
-  final int codeQuality;
-  final int testsScore;
-  final int onTimeScore;
-}
-
-class AppNotification {
-  const AppNotification({
-    required this.title,
-    required this.subtitle,
-    required this.timeAgo,
-    required this.icon,
-    this.routeTarget,
-    this.isRead = false,
-  });
-
-  final String title;
-  final String subtitle;
-  final String timeAgo;
-  final IconData icon;
-  final String? routeTarget;
-  final bool isRead;
-
-  AppNotification copyWith({bool? isRead}) => AppNotification(
-        title: title,
-        subtitle: subtitle,
-        timeAgo: timeAgo,
-        icon: icon,
-        routeTarget: routeTarget,
-        isRead: isRead ?? this.isRead,
-      );
-}
+// Re-exported so existing screens that import this file keep compiling.
+export '../models/models.dart';
 
 /// Central reactive application state driving all screens in Cairn.
 class CairnAppState extends ChangeNotifier {
@@ -150,105 +60,12 @@ class CairnAppState extends ChangeNotifier {
   Set<String> get selectedTracks => Set.unmodifiable(_selectedTracks);
   List<UserSkill> get skills => List.unmodifiable(_skills);
 
-  List<UserSkill> get strengths {
-    final list = _skills.where((s) => s.level >= 60).toList()
-      ..sort((a, b) => b.level.compareTo(a.level));
-    return list;
-  }
+  List<UserSkill> get strengths => SkillAnalysis.strengths(_skills);
+  List<UserSkill> get gaps => SkillAnalysis.gaps(_skills);
 
-  List<UserSkill> get gaps {
-    final list = _skills.where((s) => s.level < 60).toList()
-      ..sort((a, b) => a.level.compareTo(b.level));
-    return list;
-  }
-
-  /// Dynamically generates "What to learn next" insights from user's skills & tracks.
-  List<LearningRecommendation> get insightsRecommendations {
-    final results = <LearningRecommendation>[];
-    final seen = <String>{};
-
-    // 1. Prioritize existing weak skills (< 60%)
-    final sortedGaps = List<UserSkill>.from(gaps);
-    for (final skill in sortedGaps) {
-      if (results.length >= 4) break;
-      seen.add(skill.name.toLowerCase());
-      final isHigh = skill.level < 40;
-      results.add(
-        LearningRecommendation(
-          rank: results.length + 1,
-          title: skill.name,
-          priority: isHigh ? 'High' : 'Medium',
-          isHighPriority: isHigh,
-          description: _descriptionForSkill(skill.name, skill.level),
-        ),
-      );
-    }
-
-    // 2. Suggest track-specific skills missing from the user's profile
-    const trackSuggestions = <String, List<String>>{
-      'Backend': ['Docker', 'Testing', 'FastAPI', 'PostgreSQL'],
-      'Frontend': ['React', 'TypeScript', 'CSS Grid'],
-      'Mobile': ['Flutter', 'Dart', 'State management'],
-      'Data & AI': ['pandas', 'Machine learning', 'SQL'],
-      'DevOps': ['Docker', 'CI/CD', 'Linux'],
-      'UI design': ['Design systems', 'Figma', 'Accessibility'],
-    };
-
-    for (final track in _selectedTracks) {
-      final suggestions = trackSuggestions[track] ?? const [];
-      for (final s in suggestions) {
-        if (results.length >= 4) break;
-        if (!seen.contains(s.toLowerCase()) &&
-            !_skills.any((u) => u.name.toLowerCase() == s.toLowerCase())) {
-          seen.add(s.toLowerCase());
-          results.add(
-            LearningRecommendation(
-              rank: results.length + 1,
-              title: s,
-              priority: 'Medium',
-              isHighPriority: false,
-              description:
-                  'Recommended for your $track track and active project requirements.',
-            ),
-          );
-        }
-      }
-    }
-
-    // 3. Fallback if all skills are strong (>= 60%)
-    if (results.isEmpty && _skills.isNotEmpty) {
-      final lowest = List<UserSkill>.from(_skills)
-        ..sort((a, b) => a.level.compareTo(b.level));
-      for (final s in lowest.take(3)) {
-        results.add(
-          LearningRecommendation(
-            rank: results.length + 1,
-            title: s.name,
-            priority: 'Level up',
-            isHighPriority: false,
-            description:
-                'You are already solid (${s.level}%). One more shipped project takes you to mastery.',
-          ),
-        );
-      }
-    }
-
-    return results;
-  }
-
-  String _descriptionForSkill(String skillName, int level) {
-    final lower = skillName.toLowerCase();
-    if (lower.contains('docker')) {
-      return 'Needed for your deploy task. Currently at $level% — 6 of 10 backend postings ask for it.';
-    }
-    if (lower.contains('test') || lower.contains('pytest')) {
-      return 'Currently at $level%. Adding unit tests lifts your AI delivery score and code reliability.';
-    }
-    if (lower.contains('rest') || lower.contains('api')) {
-      return 'Currently at $level%. You are close — building one more endpoint gets you to advanced.';
-    }
-    return 'Currently rated $level%. Practicing this closes a key gap for your selected tracks.';
-  }
+  /// "What to learn next" insights from the user's skills and tracks.
+  List<LearningRecommendation> get insightsRecommendations =>
+      LearningEngine.recommend(skills: _skills, tracks: _selectedTracks);
 
   // Teams & Active Project
   late List<TeamItem> _teams;
@@ -276,26 +93,11 @@ class CairnAppState extends ChangeNotifier {
       _milestones.where((m) => m.status == 'Done').length;
 
   /// Computes a live match score based on user's skills & selected tracks.
-  int matchPercentForTeam(TeamItem team) {
-    int bonus = 0;
-    for (final track in _selectedTracks) {
-      if (track.toLowerCase().contains(team.track.toLowerCase()) ||
-          (team.track == 'Data' && track == 'Data & AI')) {
-        bonus += 3;
-      }
-    }
-    for (final need in team.needs) {
-      final cleanNeed = need.replaceFirst('Needs ', '').toLowerCase();
-      for (final skill in _skills) {
-        if (skill.level >= 50 &&
-            (cleanNeed.contains(skill.name.toLowerCase()) ||
-                skill.name.toLowerCase().contains(cleanNeed))) {
-          bonus += 4;
-        }
-      }
-    }
-    return (team.matchPercent - 4 + bonus).clamp(55, 99);
-  }
+  int matchPercentForTeam(TeamItem team) => TeamMatcher.matchPercent(
+        team: team,
+        skills: _skills,
+        tracks: _selectedTracks,
+      );
 
   // Chat
   late final List<ChatMessage> _chatMessages;
@@ -631,23 +433,10 @@ class CairnAppState extends ChangeNotifier {
     _demoLink = demoLink.trim();
     final met = _submittedChecks.where((c) => c).length;
     final total = _submittedChecks.length;
-    final briefScore = ((met / total) * 100).round();
-    final codeQuality = (76 + (met * 2)).clamp(70, 96);
-    final testsScore = met >= total ? 86 : 68;
-    final overall =
-        ((briefScore * 0.4 + codeQuality * 0.3 + testsScore * 0.2 + 100 * 0.1) /
-                10)
-            .clamp(5.0, 9.8);
-
-    final summary = ProjectReviewSummary(
+    final summary = ReviewScorer.score(
       projectTitle: _activeProjectTitle,
-      score: double.parse(overall.toStringAsFixed(1)),
       metCount: met,
       totalCount: total,
-      briefMatch: briefScore,
-      codeQuality: codeQuality,
-      testsScore: testsScore,
-      onTimeScore: 100,
     );
 
     final existingIdx = _verifiedReviews.indexWhere(
