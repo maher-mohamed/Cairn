@@ -347,12 +347,12 @@ abstract final class CairnDemoData {
   ];
 
   static const briefRequirements = <String>[
-    'Sales import from CSV',
-    'Stock level dashboard with charts',
-    'Low-stock alert job',
-    'REST API with tests',
-    'Dockerised, one-command deploy',
-    'README with setup and screenshots',
+    'CSV sales import: accept product ID, quantity, and date; validate required columns and return row-level errors for invalid records.',
+    'Stock dashboard: show current stock per product, sales trends, and last-updated time, with filters by product and date range.',
+    'Low-stock alerts: support a configurable threshold per product and avoid duplicate alerts when stock has not changed.',
+    'REST API: expose documented endpoints for imports, product stock, and alert status with input validation and consistent error responses.',
+    'Automated tests: cover CSV validation, stock calculations, and alert thresholds, with clear instructions for running the test suite.',
+    'Deployment and handoff: provide a reproducible Docker setup and a README covering environment variables, database setup, screenshots, and the live demo.',
   ];
 
   static const milestones = <MilestoneItem>[
