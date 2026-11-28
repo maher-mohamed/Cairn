@@ -26,7 +26,7 @@ class CairnAppState extends ChangeNotifier {
     _notifications = [
       const AppNotification(
         title: 'Welcome to Cairn!',
-        subtitle: 'Explore teams matching your skills or start your own project.',
+        subtitle: 'Explore open teams or create a team of your own.',
         timeAgo: 'Just now',
         icon: Icons.celebration_rounded,
         isRead: false,
@@ -286,7 +286,7 @@ class CairnAppState extends ChangeNotifier {
         subtitle: 'Your request to join ${team.name} is pending approval.',
         timeAgo: 'now',
         icon: Icons.hourglass_top_rounded,
-        routeTarget: CairnRoutes.teams,
+        routeTarget: CairnRoutes.shell,
       ),
     );
     notifyListeners();
