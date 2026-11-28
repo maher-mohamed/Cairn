@@ -25,7 +25,7 @@ void main() {
 
       // Slide 1
       expect(
-        find.text('Join teams that actually need your skills'),
+        find.text('Build with people across tech'),
         findsOneWidget,
       );
       await tester.tap(find.text('Continue'));
@@ -86,7 +86,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.enterText(find.byType(TextField), 'Kubernetes');
+      await tester.enterText(find.byType(TextField).first, 'Cloud');
+      await tester.tap(find.text('Track'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField).last, 'Kubernetes');
       await tester.tap(find.text('Add'));
       await tester.pumpAndSettle();
 
@@ -136,7 +140,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.send_rounded));
       await tester.pump();
 
-      final sentTextFinder = find.text(outgoingText);
+      final sentTextFinder = find.text(outgoingText).first;
       expect(sentTextFinder, findsOneWidget);
 
       // Verify outgoing bubble aligns to the right (WhatsApp-style)
