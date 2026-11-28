@@ -7,8 +7,8 @@
     <a href="https://flutter.dev"><img src="https://img.shields.io/badge/Flutter-3.x-02569B?style=for-the-badge&logo=flutter&logoColor=white" alt="Flutter"></a>
     <a href="https://dart.dev"><img src="https://img.shields.io/badge/Dart-3.x-0175C2?style=for-the-badge&logo=dart&logoColor=white" alt="Dart"></a>
     <a href="https://material.io"><img src="https://img.shields.io/badge/UI-Material_3-7B1FA2?style=for-the-badge&logo=materialdesign&logoColor=white" alt="Material 3"></a>
-    <a href="#"><img src="https://img.shields.io/badge/Platform-Android_%7C_iOS_%7C_Web-00E676?style=for-the-badge&logo=android&logoColor=black" alt="Platform"></a>
-    <a href="#"><img src="https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge" alt="License"></a>
+    <a href="#"><img src="https://img.shields.io/badge/Platform-Android_%7C_iOS-00E676?style=for-the-badge&logo=android&logoColor=black" alt="Platform"></a>
+    <a href="#license"><img src="https://img.shields.io/badge/License-All_Rights_Reserved-red.svg?style=for-the-badge" alt="License: All Rights Reserved"></a>
   </p>
 
   <p><i>Connecting developers, designers, data scientists, and mentors to build real-world products together.</i></p>
@@ -74,6 +74,8 @@ cairn/
 │   ├── main.dart                  # Application entry point & theme initialization
 │   ├── data/
 │   │   └── cairn_demo_data.dart    # Domain data models & mock dataset
+│   ├── domain/                    # Pure logic: matching, recommendations, review scoring
+│   ├── models/                    # Plain data classes used by state and screens
 │   ├── navigation/
 │   │   └── cairn_routes.dart      # Centralized route definitions
 │   ├── screens/                   # 30+ Production UI screens
@@ -90,7 +92,8 @@ cairn/
 │   │   ├── team_detail_screen.dart# Deep-dive team profile & join request
 │   │   └── ...                    # Academy, Settings, Notifications, Companies, etc.
 │   ├── state/
-│   │   └── cairn_app_state.dart   # Reactive state management with InheritedNotifier
+│   │   ├── cairn_app_state.dart   # Reactive state management with InheritedNotifier
+│   │   └── slices/                # Profile, notifications and settings state
 │   ├── theme/
 │   │   ├── cairn_colors.dart     # Color constants & token mapping
 │   │   ├── cairn_theme.dart      # ThemeData configuration
@@ -103,6 +106,7 @@ cairn/
 │       ├── cairn_cards.dart       # Team, Mentor, Project & Metric cards
 │       ├── cairn_inputs.dart      # Custom text inputs, search & dropdowns
 │       └── cairn_logo.dart        # Cairn brand logo widget
+├── test/                          # Unit and widget tests
 ├── android/                       # Android native configuration
 ├── ios/                           # iOS native configuration
 └── pubspec.yaml                   # Flutter project configuration & dependencies
@@ -169,7 +173,7 @@ flutter test
 
 ## 🤝 Contributing
 
-Contributions are welcome! If you have suggestions or improvements, please open an issue or submit a pull request.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for branch rules, commit style and checks. For how the code is organized, read [ARCHITECTURE.md](ARCHITECTURE.md).
 
 1. Fork the Project
 2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
@@ -181,7 +185,7 @@ Contributions are welcome! If you have suggestions or improvements, please open 
 
 ## 📄 License
 
-Distributed under the MIT License. See `LICENSE` for more information.
+Copyright (c) 2026 Maher Mohamed. All rights reserved. This is proprietary software. See `LICENSE` for the full notice.
 
 ---
 
