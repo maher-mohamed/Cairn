@@ -397,17 +397,21 @@ class _IncomingBubble extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
-                    mainAxisSize: MainAxisSize.min,
+                    mainAxisSize: MainAxisSize.max,
                     children: [
                       if (message.isAi) ...[
                         const CairnSparkleIcon(size: 14),
                         const SizedBox(width: 5),
                       ],
-                      Text(
-                        message.sender,
-                        style: CairnTypography.subtitle(
-                          color: CairnColors.primary,
-                        ).copyWith(fontSize: 13.5),
+                      Flexible(
+                        child: Text(
+                          message.sender,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: CairnTypography.subtitle(
+                            color: CairnColors.primary,
+                          ).copyWith(fontSize: 13.5),
+                        ),
                       ),
                     ],
                   ),
