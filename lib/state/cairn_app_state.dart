@@ -337,34 +337,39 @@ class CairnAppState extends ChangeNotifier {
       return false;
     }
 
-    _activeProjectTitle = team.name;
+    _activeProjectTitle = 'Inventory Pulse';
     _activeProjectSubtitle =
-        'Project brief preview for a team of ${team.currentMembers}, based on the current demo project template.';
+        'Curated library blueprint preview for ${team.name}. Live AI adaptation to member profiles is not connected in this build.';
     _activeProjectGoal =
-        'Collaborate as a team to deliver a tested project against clear requirements and a fixed preview deadline.';
+        'Build an inventory operations dashboard that imports sales data, tracks product stock, and helps a small retailer act on low-stock alerts.';
     _briefRequirements = List.of(CairnDemoData.briefRequirements);
     _daysLeft = 21;
     _milestones = const [
-      MilestoneItem(title: 'Planning and repository setup', status: 'In progress'),
-      MilestoneItem(title: 'Core implementation', status: 'To do'),
-      MilestoneItem(title: 'Integration and testing', status: 'To do'),
-      MilestoneItem(title: 'Final delivery', status: 'To do'),
+      MilestoneItem(title: 'Repository, schema, and CI', status: 'In progress'),
+      MilestoneItem(title: 'CSV import and stock API', status: 'To do'),
+      MilestoneItem(title: 'Dashboard and low-stock alerts', status: 'To do'),
+      MilestoneItem(title: 'Testing, deployment, and delivery', status: 'To do'),
     ];
     final members = team.members;
     _tasks = [
       TaskItem(
-        title: 'Confirm scope and initialize the repository',
+        title: 'Confirm data model and initialize the repository',
         assignee: members.first.name,
         status: 'In progress',
       ),
       TaskItem(
-        title: 'Implement the core feature',
+        title: 'Implement CSV import and stock API',
         assignee: members.length > 1 ? members[1].name : members.first.name,
         status: 'To do',
       ),
       TaskItem(
-        title: 'Add tests and prepare delivery notes',
+        title: 'Build dashboard and low-stock alerts',
         assignee: members.last.name,
+        status: 'To do',
+      ),
+      TaskItem(
+        title: 'Add automated tests and deployment guide',
+        assignee: members.first.name,
         status: 'To do',
       ),
     ];
