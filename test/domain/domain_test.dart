@@ -203,6 +203,29 @@ void main() {
       expect(state.tasks, isEmpty);
     });
 
+    test('Cairn does not reply unless explicitly mentioned', () async {
+      final state = CairnAppState();
+      addTearDown(state.dispose);
+
+      state.sendChatMessage('Can someone check the deadline?');
+      await Future<void>.delayed(const Duration(milliseconds: 650));
+
+      expect(state.chatMessages, hasLength(1));
+      expect(state.chatMessages.single.isAi, isFalse);
+    });
+
+    test('Cairn replies when explicitly mentioned', () async {
+      final state = CairnAppState();
+      addTearDown(state.dispose);
+
+      state.sendChatMessage('@Cairn help me identify blockers');
+      await Future<void>.delayed(const Duration(milliseconds: 650));
+
+      expect(state.chatMessages, hasLength(2));
+      expect(state.chatMessages.last.isAi, isTrue);
+      expect(state.chatMessages.last.sender, 'Cairn AI · Preview');
+    });
+
     test('submitting a project adds one review and replaces on resubmit', () {
       final state = CairnAppState();
       addTearDown(state.dispose);
