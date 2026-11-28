@@ -20,10 +20,13 @@ class TeamJoinRequestsScreen extends StatelessWidget {
   void _updateStatus(
     BuildContext context,
     CairnAppState state,
-    int index,
+    JoinRequestItem item,
     String status,
   ) {
-    final item = state.joinRequests[index];
+    final index = state.joinRequests.indexWhere(
+      (request) => request.id == item.id,
+    );
+    if (index < 0) return;
     state.updateJoinRequestStatus(index, status);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -110,9 +113,9 @@ class TeamJoinRequestsScreen extends StatelessWidget {
                         _JoinRequestCard(
                           item: requests[i],
                           onAccept: () =>
-                              _updateStatus(context, state, i, 'Accepted'),
+                              _updateStatus(context, state, requests[i], 'Accepted'),
                           onDecline: () =>
-                              _updateStatus(context, state, i, 'Declined'),
+                              _updateStatus(context, state, requests[i], 'Declined'),
                         ),
                         const SizedBox(height: 14),
                       ],
