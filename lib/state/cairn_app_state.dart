@@ -268,7 +268,7 @@ class CairnAppState extends ChangeNotifier {
         subtitle: 'Your team is recruiting. Review join requests when they arrive.',
         timeAgo: 'now',
         icon: Icons.people_outline_rounded,
-        routeTarget: CairnRoutes.teamDetail,
+        routeTarget: CairnRoutes.shell,
       ),
     );
     notifyListeners();
