@@ -1,15 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cairnn/main.dart';
-import 'package:cairnn/navigation/cairn_routes.dart';
-import 'package:cairnn/screens/cairn_shell_screen.dart';
-import 'package:cairnn/screens/chat_screen.dart';
-import 'package:cairnn/screens/insights_screen.dart';
-import 'package:cairnn/screens/skills_screen.dart';
-import 'package:cairnn/state/cairn_app_state.dart';
-import 'package:cairnn/theme/cairn_theme.dart';
-import 'package:cairnn/widgets/cairn_bottom_nav.dart';
+import 'package:cairn/main.dart';
+import 'package:cairn/navigation/cairn_routes.dart';
+import 'package:cairn/screens/cairn_shell_screen.dart';
+import 'package:cairn/screens/chat_screen.dart';
+import 'package:cairn/screens/insights_screen.dart';
+import 'package:cairn/screens/skills_screen.dart';
+import 'package:cairn/state/cairn_app_state.dart';
+import 'package:cairn/theme/cairn_theme.dart';
+import 'package:cairn/widgets/cairn_bottom_nav.dart';
 
 void main() {
   testWidgets(
