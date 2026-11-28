@@ -90,10 +90,17 @@ class _TeamsScreenState extends State<TeamsScreen> {
                 ),
                 const SizedBox(height: 20),
                 CairnSectionHeader(
-                  title: '${teams.length} TEAMS MISSING A SKILL YOU HAVE',
+                  title: '${teams.length} OPEN TEAMS',
                   actionLabel: '+ Start team',
                   onActionTap: () =>
                       Navigator.of(context).pushNamed(CairnRoutes.createTeam),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Request to join any open team, regardless of your track. The team creator approves every request.',
+                  style: CairnTypography.body(
+                    color: CairnColors.textSecondary,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 if (teams.isEmpty)
@@ -136,7 +143,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
                                 const SizedBox(width: 6),
                               ],
                               CairnBadge(
-                                label: '${state.matchPercentForTeam(team)}%',
+                                label: 'Fit ${state.matchPercentForTeam(team)}%',
                                 tone: CairnBadgeTone.emerald,
                               ),
                             ],
@@ -156,14 +163,12 @@ class _TeamsScreenState extends State<TeamsScreen> {
                                 child: Wrap(
                                   spacing: 8,
                                   runSpacing: 8,
-                                  children: team.needs
-                                      .map(
-                                        (need) => CairnBadge(
-                                          label: need,
-                                          tone: CairnBadgeTone.amber,
-                                        ),
-                                      )
-                                      .toList(),
+                                  children: const [
+                                    CairnBadge(
+                                      label: 'Open to all tech tracks',
+                                      tone: CairnBadgeTone.neutral,
+                                    ),
+                                  ],
                                 ),
                               ),
                               const SizedBox(width: 8),
