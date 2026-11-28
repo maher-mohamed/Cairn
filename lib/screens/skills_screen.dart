@@ -119,7 +119,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Add your skills and rate your confidence. Cairn builds your Learning Insights and team matches from what you set here.',
+                      'Choose your tech tracks and add self-reported skills. These describe your starting point; only project evidence can support a verified skill level.',
                       style: CairnTypography.bodyLarge(
                         color: CairnColors.textSecondary,
                       ),
