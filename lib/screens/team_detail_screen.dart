@@ -20,7 +20,11 @@ class TeamDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = CairnStateScope.of(context);
-    final t = team ?? state.teams.first;
+    final requestedTeam = team ?? state.teams.first;
+    final t = state.teams.firstWhere(
+      (item) => item.id == requestedTeam.id,
+      orElse: () => requestedTeam,
+    );
     final isCurrentTeam = state.activeTeam?.id == t.id;
     final isCreator = state.isTeamCreator(t.id);
     final hasRequested = state.hasRequestedToJoin(t.id);
