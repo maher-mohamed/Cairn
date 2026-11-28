@@ -109,7 +109,7 @@ void main() {
   );
 
   testWidgets(
-    'ChatScreen renders outgoing messages on the right and simulates reply',
+    'ChatScreen renders outgoing messages and only replies to an @Cairn mention',
     (WidgetTester tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1.0;
@@ -117,7 +117,7 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       final appState = CairnAppState();
-      appState.joinTeam(appState.teams.first);
+      appState.createTeam(name: 'Store analytics', size: 4);
       addTearDown(appState.dispose);
 
       await tester.pumpWidget(
@@ -131,7 +131,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      const outgoingText = 'Pushed the new endpoint PR!';
+      const outgoingText = '@Cairn help me identify blockers';
       await tester.enterText(find.byType(TextField), outgoingText);
       await tester.tap(find.byIcon(Icons.send_rounded));
       await tester.pump();
@@ -156,7 +156,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 650));
       await tester.pumpAndSettle();
       expect(
-        find.text('Got it! Updating my task status in the workspace now.'),
+        find.text('Cairn preview: check the locked brief, identify the task blocking the next milestone, and agree on one small next action with its owner. This is a local preview response, not a live AI assessment.'),
         findsOneWidget,
       );
     },
@@ -171,7 +171,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     final appState = CairnAppState();
-    appState.joinTeam(appState.teams.first);
+    appState.createTeam(name: 'Store analytics', size: 4);
     addTearDown(appState.dispose);
 
     // Verify all 5 bottom navigation tabs
@@ -191,18 +191,18 @@ void main() {
 
     // Verify every named route in the app renders cleanly
     final routesToCheck = <String, String>{
-      CairnRoutes.onboarding: 'Join teams that actually need your skills',
+      CairnRoutes.onboarding: 'Build with people across tech',
       CairnRoutes.welcome: 'Build with a team that\nneeds you.',
       CairnRoutes.signup: 'Create your account',
       CairnRoutes.signin: 'Welcome back',
       CairnRoutes.interests: 'What do you build?',
       CairnRoutes.skills: 'Shape your skill profile',
       CairnRoutes.teamDetail: 'Team detail',
-      CairnRoutes.createTeam: 'Start a team',
+      CairnRoutes.createTeam: 'Create a team',
       CairnRoutes.brief: 'AI project brief',
       CairnRoutes.chat: 'Store analytics · Chat',
       CairnRoutes.submit: 'Submit work',
-      CairnRoutes.review: 'AI review and rating',
+      CairnRoutes.review: 'Project review preview',
       CairnRoutes.study: 'AI study help',
       CairnRoutes.mentors: 'Mentors',
       CairnRoutes.booking: 'Book a mentor',
