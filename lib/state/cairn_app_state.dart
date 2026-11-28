@@ -22,7 +22,7 @@ class CairnAppState extends ChangeNotifier {
     _tasks = [];
     _milestones = [];
     _chatMessages = [];
-    _joinRequests = [];
+    _joinRequests = List.of(CairnDemoData.joinRequests);
     _notifications = [
       const AppNotification(
         title: 'Welcome to Cairn!',
@@ -70,6 +70,9 @@ class CairnAppState extends ChangeNotifier {
   // Teams & Active Project
   late List<TeamItem> _teams;
   TeamItem? _activeTeam;
+  String? _ownedTeamId;
+  bool _hasActiveProject = false;
+  final Set<String> _pendingJoinTeamIds = {};
   String _activeProjectTitle = '';
   String _activeProjectSubtitle = '';
   String _activeProjectGoal = '';
@@ -80,6 +83,9 @@ class CairnAppState extends ChangeNotifier {
 
   List<TeamItem> get teams => List.unmodifiable(_teams);
   TeamItem? get activeTeam => _activeTeam;
+  bool get hasActiveProject => _hasActiveProject;
+  bool isTeamCreator(String teamId) => _ownedTeamId == teamId;
+  bool hasRequestedToJoin(String teamId) => _pendingJoinTeamIds.contains(teamId);
   String get activeProjectTitle => _activeProjectTitle;
   String get activeProjectSubtitle => _activeProjectSubtitle;
   String get activeProjectGoal => _activeProjectGoal;
@@ -208,126 +214,145 @@ class CairnAppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void joinTeam(TeamItem team) {
-    _activeTeam = team;
-    _activeProjectTitle = '${team.name} MVP';
-    _activeProjectSubtitle =
-        'Deliver a production-ready ${team.track.toLowerCase()} solution covering ${team.needs.join(" & ").toLowerCase()}.';
-    _activeProjectGoal =
-        'Collaborate with ${team.members.map((m) => m.name).join(", ")} to ship every requirement in the locked brief before the fixed deadline.';
-    _daysLeft = 21;
-    _tasks = [
-      TaskItem(
-        title: 'Set up repo and team architecture',
-        assignee: firstName,
-        status: 'Done',
-      ),
-      TaskItem(
-        title: team.needs.isNotEmpty
-            ? 'Implement ${team.needs.first.replaceFirst("Needs ", "")} module'
-            : 'Build core API endpoints',
-        assignee: firstName,
-        status: 'In progress',
-      ),
-      TaskItem(
-        title: 'Build primary user flows & UI',
-        assignee: team.members.isNotEmpty ? team.members.first.name : 'Teammate',
-        status: 'To do',
-      ),
-    ];
-    _chatMessages.add(
-      ChatMessage(
-        sender: 'Cairn AI',
-        text:
-            '$firstName joined ${team.name}! Your brief and initial tasks are ready in the workspace.',
-        isAi: true,
-        timeLabel: _nowLabel(),
-      ),
-    );
-    _notifications.insert(
-      0,
-      AppNotification(
-        title: 'Joined ${team.name}',
-        subtitle: 'Workspace and brief are ready',
-        timeAgo: 'now',
-        icon: Icons.people_outline_rounded,
-        routeTarget: CairnRoutes.workspace,
-      ),
-    );
-    notifyListeners();
-  }
-
-  void createTeamAndBrief({
+  /// Creates a recruiting team only. Project generation starts after the
+  /// creator accepts members and explicitly marks the team ready.
+  TeamItem createTeam({
     required String name,
-    required List<String> missingSkills,
     required int size,
   }) {
-    final cleanName = name.trim().isEmpty ? 'Inventory pulse' : name.trim();
+    final cleanName = name.trim().isEmpty ? 'New Cairn team' : name.trim();
+    final safeSize = size.clamp(2, 6).toInt();
+    final trackLabel = _selectedTracks.isEmpty
+        ? 'Open tech team'
+        : _selectedTracks.join(' · ');
     final newTeam = TeamItem(
       id: 'team-${DateTime.now().millisecondsSinceEpoch}',
       name: cleanName,
-      track: _selectedTracks.isNotEmpty ? _selectedTracks.first : 'Backend',
-      level: 'Intermediate',
+      track: trackLabel,
+      level: 'All levels',
       currentMembers: 1,
-      maxMembers: size,
-      matchPercent: 95,
-      needs: missingSkills.isEmpty
-          ? ['Needs Frontend']
-          : missingSkills.map((s) => 'Needs $s').toList(),
+      maxMembers: safeSize,
+      matchPercent: 75,
+      needs: const [],
       members: [
         TeamMember(
           name: firstName,
-          letter: firstName[0].toUpperCase(),
+          letter: firstName.isEmpty ? 'B' : firstName[0].toUpperCase(),
           color: CairnColors.avatarBlue,
-          role: _selectedTracks.isNotEmpty
-              ? _selectedTracks.join(' · ')
-              : 'Builder',
+          role: trackLabel == 'Open tech team' ? 'Builder' : trackLabel,
         ),
       ],
-      skillGapCovered: 95,
-      levelFit: 92,
-      availableHours: 85,
-      aiReason: 'Created by you around your strongest tracks.',
+      skillGapCovered: 0,
+      levelFit: 0,
+      availableHours: 0,
+      aiReason:
+          'Open to every tech track. Cairn analyzes accepted member profiles when the creator starts a project.',
     );
 
     _teams.insert(0, newTeam);
     _activeTeam = newTeam;
-    _activeProjectTitle = cleanName;
-    _activeProjectSubtitle =
-        'A focused ${newTeam.track.toLowerCase()} build designed for $size builders, combining your strengths with ${missingSkills.join(", ")}.';
-    _activeProjectGoal =
-        'Ship a working, tested MVP for $cleanName with clean documentation and one-command deployment.';
-    _briefRequirements = List.of(CairnDemoData.briefRequirements);
-    _daysLeft = 28;
-    _milestones = const [
-      MilestoneItem(title: 'Repo, schema, CI', status: 'In progress'),
-      MilestoneItem(title: 'Core API & integration', status: 'To do'),
-      MilestoneItem(title: 'UI polish & alerts', status: 'To do'),
-      MilestoneItem(title: 'Deploy and deliver', status: 'To do'),
-    ];
-    _tasks = [
-      TaskItem(
-        title: 'Initialize repository and architecture',
-        assignee: firstName,
-        status: 'In progress',
-      ),
-      const TaskItem(
-        title: 'Design API contract & database schema',
-        assignee: 'You',
-        status: 'To do',
-      ),
-    ];
+    _ownedTeamId = newTeam.id;
+    _hasActiveProject = false;
+    _activeProjectTitle = '';
+    _activeProjectSubtitle = '';
+    _activeProjectGoal = '';
+    _briefRequirements = [];
+    _daysLeft = 0;
+    _milestones = [];
+    _tasks = [];
+    _chatMessages.clear();
     _notifications.insert(
       0,
       AppNotification(
-        title: 'Your brief is ready',
-        subtitle: '$cleanName, locked',
+        title: 'Team created',
+        subtitle: 'Your team is recruiting. Review join requests when they arrive.',
+        timeAgo: 'now',
+        icon: Icons.people_outline_rounded,
+        routeTarget: CairnRoutes.teamDetail,
+      ),
+    );
+    notifyListeners();
+    return newTeam;
+  }
+
+  /// Sends a join request without joining the team or starting its project.
+  bool requestToJoin(TeamItem team) {
+    if (team.currentMembers >= team.maxMembers) return false;
+    if (!_pendingJoinTeamIds.add(team.id)) return false;
+    _notifications.insert(
+      0,
+      AppNotification(
+        title: 'Join request sent',
+        subtitle: 'Your request to join ${team.name} is pending approval.',
+        timeAgo: 'now',
+        icon: Icons.hourglass_top_rounded,
+        routeTarget: CairnRoutes.teams,
+      ),
+    );
+    notifyListeners();
+    return true;
+  }
+
+  /// Backwards-compatible entry point; joining now means requesting approval.
+  void joinTeam(TeamItem team) {
+    requestToJoin(team);
+  }
+
+  /// Starts a demo brief only after the creator explicitly marks a team ready.
+  /// The live AI profile analysis and brief-generation service are not wired yet.
+  bool startProjectForActiveTeam() {
+    final team = _activeTeam;
+    if (team == null ||
+        _ownedTeamId != team.id ||
+        team.currentMembers < 2 ||
+        _hasActiveProject) {
+      return false;
+    }
+
+    _activeProjectTitle = team.name;
+    _activeProjectSubtitle =
+        'Project brief preview for a team of ${team.currentMembers}, based on the current demo project template.';
+    _activeProjectGoal =
+        'Collaborate as a team to deliver a tested project against clear requirements and a fixed preview deadline.';
+    _briefRequirements = List.of(CairnDemoData.briefRequirements);
+    _daysLeft = 21;
+    _milestones = const [
+      MilestoneItem(title: 'Planning and repository setup', status: 'In progress'),
+      MilestoneItem(title: 'Core implementation', status: 'To do'),
+      MilestoneItem(title: 'Integration and testing', status: 'To do'),
+      MilestoneItem(title: 'Final delivery', status: 'To do'),
+    ];
+    final members = team.members;
+    _tasks = [
+      TaskItem(
+        title: 'Confirm scope and initialize the repository',
+        assignee: members.first.name,
+        status: 'In progress',
+      ),
+      TaskItem(
+        title: 'Implement the core feature',
+        assignee: members.length > 1 ? members[1].name : members.first.name,
+        status: 'To do',
+      ),
+      TaskItem(
+        title: 'Add tests and prepare delivery notes',
+        assignee: members.last.name,
+        status: 'To do',
+      ),
+    ];
+    _hasActiveProject = true;
+    _notifications.insert(
+      0,
+      const AppNotification(
+        title: 'Project brief preview ready',
+        subtitle: 'Demo template · 21-day preview schedule',
         timeAgo: 'now',
         icon: Icons.auto_awesome_outlined,
         routeTarget: CairnRoutes.brief,
       ),
     );
     notifyListeners();
+    return true;
   }
 
   void cycleTaskStatus(int index) {
@@ -496,7 +521,31 @@ class CairnAppState extends ChangeNotifier {
 
   void updateJoinRequestStatus(int index, String status) {
     if (index < 0 || index >= _joinRequests.length) return;
-    _joinRequests[index] = _joinRequests[index].copyWith(status: status);
+    final request = _joinRequests[index];
+    if (request.status != 'Pending') return;
+
+    _joinRequests[index] = request.copyWith(status: status);
+
+    final team = _activeTeam;
+    if (status == 'Accepted' &&
+        team != null &&
+        _ownedTeamId == team.id &&
+        request.teamName.trim().toLowerCase() == team.name.trim().toLowerCase() &&
+        team.currentMembers < team.maxMembers) {
+      final member = TeamMember(
+        name: request.applicantName,
+        letter: request.letter,
+        color: request.color,
+        role: request.trackAndSkill,
+      );
+      final updatedTeam = team.copyWith(
+        currentMembers: team.currentMembers + 1,
+        members: [...team.members, member],
+      );
+      _activeTeam = updatedTeam;
+      final teamIndex = _teams.indexWhere((item) => item.id == team.id);
+      if (teamIndex >= 0) _teams[teamIndex] = updatedTeam;
+    }
     notifyListeners();
   }
 
