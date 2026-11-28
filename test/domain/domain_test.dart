@@ -203,6 +203,47 @@ void main() {
       expect(state.tasks, isEmpty);
     });
 
+    test('creating a team does not start a project or generate a brief', () {
+      final state = CairnAppState();
+      addTearDown(state.dispose);
+
+      final team = state.createTeam(name: 'Inventory Pulse', size: 4);
+
+      expect(state.activeTeam?.id, team.id);
+      expect(state.isTeamCreator(team.id), isTrue);
+      expect(state.hasActiveProject, isFalse);
+      expect(state.briefRequirements, isEmpty);
+      expect(team.needs, isEmpty);
+    });
+
+    test('any open team can receive a join request without auto-joining', () {
+      final state = CairnAppState();
+      addTearDown(state.dispose);
+      final team = CairnDemoData.teams.first;
+
+      expect(state.requestToJoin(team), isTrue);
+      expect(state.hasRequestedToJoin(team.id), isTrue);
+      expect(state.activeTeam, isNull);
+      expect(state.hasActiveProject, isFalse);
+    });
+
+    test('creator approval adds a member and enables explicit project start', () {
+      final state = CairnAppState();
+      addTearDown(state.dispose);
+      final team = state.createTeam(name: 'Inventory Pulse', size: 4);
+      final requestIndex = state.joinRequests.indexWhere(
+        (request) => request.teamName.toLowerCase() == team.name.toLowerCase(),
+      );
+
+      expect(requestIndex, isNonNegative);
+      state.updateJoinRequestStatus(requestIndex, 'Accepted');
+
+      expect(state.activeTeam?.currentMembers, 2);
+      expect(state.startProjectForActiveTeam(), isTrue);
+      expect(state.hasActiveProject, isTrue);
+      expect(state.briefRequirements, isNotEmpty);
+    });
+
     test('Cairn does not reply unless explicitly mentioned', () async {
       final state = CairnAppState();
       addTearDown(state.dispose);
