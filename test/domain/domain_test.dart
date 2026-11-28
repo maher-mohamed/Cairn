@@ -203,6 +203,29 @@ void main() {
       expect(state.tasks, isEmpty);
     });
 
+    test('the same skill can be tracked independently in multiple tracks', () {
+      final state = CairnAppState();
+      addTearDown(state.dispose);
+
+      state.addSkill('Python', track: 'Backend');
+      state.addSkill('Python', track: 'Data Science');
+      state.setSkillLevel('Python', 80, track: 'Backend');
+
+      expect(state.skills, hasLength(2));
+      expect(
+        state.skills.firstWhere((skill) => skill.track == 'Backend').level,
+        80,
+      );
+      expect(
+        state.skills.firstWhere((skill) => skill.track == 'Data Science').level,
+        35,
+      );
+
+      state.removeSkill('Python', track: 'Backend');
+      expect(state.skills, hasLength(1));
+      expect(state.skills.single.track, 'Data Science');
+    });
+
     test('creating a team does not start a project or generate a brief', () {
       final state = CairnAppState();
       addTearDown(state.dispose);
