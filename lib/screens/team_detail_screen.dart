@@ -181,6 +181,17 @@ class TeamDetailScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 20),
+                    if (isCurrentTeam &&
+                        !state.hasActiveProject &&
+                        t.currentMembers < 2) ...[
+                      Text(
+                        'Accept at least one teammate before starting the project.',
+                        style: CairnTypography.body(
+                          color: CairnColors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                    ],
                     CairnPrimaryButton(
                       label: isCurrentTeam
                           ? (state.hasActiveProject
