@@ -389,7 +389,7 @@ class CairnAppState extends ChangeNotifier {
     notifyListeners();
 
     final mentionsCairn = RegExp(
-      r'(^|\\s)@cairn\\b',
+      r'(^|\s)@cairn\b',
       caseSensitive: false,
     ).hasMatch(clean);
     if (!simulateReply || !mentionsCairn) return;
@@ -398,7 +398,7 @@ class CairnAppState extends ChangeNotifier {
     _replyTimer = Timer(const Duration(milliseconds: 550), () {
       final prompt = clean
           .replaceFirst(
-            RegExp(r'(^|\\s)@cairn\\b', caseSensitive: false),
+            RegExp(r'(^|\s)@cairn\b', caseSensitive: false),
             '',
           )
           .trim()
