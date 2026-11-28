@@ -34,9 +34,7 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
   @override
   Widget build(BuildContext context) {
     final state = CairnStateScope.of(context);
-    final userTracks = state.selectedTracks.isEmpty
-        ? const ['Backend', 'Data & AI']
-        : state.selectedTracks.toList();
+    final userTracks = state.selectedTracks.toList()..sort();
 
     return Scaffold(
       backgroundColor: CairnColors.background,
@@ -79,18 +77,26 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
                           Navigator.of(context).pushNamed(CairnRoutes.skills),
                     ),
                     const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: userTracks
-                          .map(
-                            (track) => CairnBadge(
-                              label: track,
-                              tone: CairnBadgeTone.emerald,
-                            ),
-                          )
-                          .toList(),
-                    ),
+                    if (userTracks.isEmpty)
+                      Text(
+                        'No tracks added yet. You can still create a team and update your profile later.',
+                        style: CairnTypography.body(
+                          color: CairnColors.textSecondary,
+                        ),
+                      )
+                    else
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: userTracks
+                            .map(
+                              (track) => CairnBadge(
+                                label: track,
+                                tone: CairnBadgeTone.emerald,
+                              ),
+                            )
+                            .toList(),
+                      ),
                     const SizedBox(height: 22),
                     CairnCard(
                       padding: const EdgeInsets.all(16),
