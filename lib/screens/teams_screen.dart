@@ -11,7 +11,7 @@ import '../widgets/cairn_cards.dart';
 import '../widgets/cairn_inputs.dart';
 import 'empty_state_screen.dart';
 
-/// Screen 06: Teams directory with live search, track filter & reactive match %.
+/// Screen 06: Open team directory. Profile fit is advisory, never an admission gate.
 class TeamsScreen extends StatefulWidget {
   const TeamsScreen({super.key});
 
@@ -49,7 +49,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
     final teams = _filteredTeams(state);
     final filters = [
       'All',
-      ...state.teams.map((team) => team.track).toSet().where((track) => track != 'All'),
+      ...state.teams.expand((team) => team.track.split(' · ')).toSet().where((track) => track != 'All'),
     ];
 
     return Column(
@@ -113,7 +113,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
                         ? 'No teams match "${_searchCtrl.text.trim()}"'
                         : 'No $_selectedTrack teams right now',
                     description:
-                        'Try clearing the filter or start a new team for your skills.',
+                        'Try clearing the filter or create a new team.',
                     actionLabel: 'Reset filters',
                     onAction: () => setState(() {
                       _searchCtrl.clear();
