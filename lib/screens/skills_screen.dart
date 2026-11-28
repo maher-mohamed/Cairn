@@ -213,6 +213,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
                     ),
                     const SizedBox(height: 24),
                     const CairnSectionHeader(title: 'ADD A SKILL'),
+                    const SizedBox(height: 12),
                     if (selectedTracks.isNotEmpty) ...[
                       DropdownButtonFormField<String>(
                         value: selectedTrack,
