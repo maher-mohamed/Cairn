@@ -30,6 +30,8 @@ class SkillsScreen extends StatefulWidget {
 
 class _SkillsScreenState extends State<SkillsScreen> {
   final _customSkillCtrl = TextEditingController();
+  final _customTrackCtrl = TextEditingController();
+  String? _selectedTrackForSkill;
 
   static const _suggestedSkills = <String>[
     'Docker',
@@ -47,14 +49,32 @@ class _SkillsScreenState extends State<SkillsScreen> {
   @override
   void dispose() {
     _customSkillCtrl.dispose();
+    _customTrackCtrl.dispose();
     super.dispose();
   }
 
   void _addCustomSkill(CairnAppState state) {
     final text = _customSkillCtrl.text.trim();
     if (text.isEmpty) return;
-    state.addSkill(text, initialLevel: 35);
+    final tracks = state.selectedTracks.toList()..sort();
+    final track = tracks.contains(_selectedTrackForSkill)
+        ? _selectedTrackForSkill
+        : (tracks.isEmpty ? null : tracks.first);
+    if (track == null) return;
+    state.addSkill(text, initialLevel: 35, track: track);
     _customSkillCtrl.clear();
+  }
+
+  void _addCustomTrack(CairnAppState state) {
+    final text = _customTrackCtrl.text.trim();
+    if (text.isEmpty) return;
+    final existing = state.selectedTracks.firstWhere(
+      (track) => track.toLowerCase() == text.toLowerCase(),
+      orElse: () => '',
+    );
+    if (existing.isEmpty) state.toggleTrack(text);
+    setState(() => _selectedTrackForSkill = existing.isEmpty ? text : existing);
+    _customTrackCtrl.clear();
   }
 
   CairnBadgeTone _toneForLevel(int level) {
@@ -72,10 +92,21 @@ class _SkillsScreenState extends State<SkillsScreen> {
   Widget build(BuildContext context) {
     final state = CairnStateScope.of(context);
     final userSkills = state.skills;
+    final selectedTracks = state.selectedTracks.toList()..sort();
+    final selectedTrack = selectedTracks.contains(_selectedTrackForSkill)
+        ? _selectedTrackForSkill
+        : (selectedTracks.isEmpty ? null : selectedTracks.first);
+    final availableTracks = <String>{
+      ...CairnDemoData.tracks,
+      ...state.selectedTracks,
+    }.toList()
+      ..sort();
     final availableSuggestions = _suggestedSkills
         .where(
-          (s) => !userSkills.any(
-            (u) => u.name.toLowerCase() == s.toLowerCase(),
+          (suggestion) => !userSkills.any(
+            (skill) =>
+                skill.name.toLowerCase() == suggestion.toLowerCase() &&
+                skill.track == selectedTrack,
           ),
         )
         .toList();
@@ -132,7 +163,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
                     Wrap(
                       spacing: 10,
                       runSpacing: 10,
-                      children: CairnDemoData.tracks.map((track) {
+                      children: availableTracks.map((track) {
                         final selected = state.selectedTracks.contains(track);
                         return CairnSelectChip(
                           label: track,
@@ -143,8 +174,73 @@ class _SkillsScreenState extends State<SkillsScreen> {
                       }).toList(),
                     ),
 
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: _customTrackCtrl,
+                            onSubmitted: (_) => _addCustomTrack(state),
+                            style: CairnTypography.bodyLarge(),
+                            cursorColor: CairnColors.primary,
+                            decoration: const InputDecoration(
+                              hintText: 'Add any tech track, e.g. Cybersecurity',
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        SizedBox(
+                          height: 54,
+                          child: ElevatedButton.icon(
+                            onPressed: () => _addCustomTrack(state),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: CairnColors.surfaceElevated,
+                              foregroundColor: CairnColors.textPrimary,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius:
+                                    BorderRadius.circular(CairnRadius.button),
+                              ),
+                            ),
+                            icon: const Icon(Icons.add_rounded, size: 18),
+                            label: Text(
+                              'Track',
+                              style: CairnTypography.button(),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 24),
                     const CairnSectionHeader(title: 'ADD A SKILL'),
+                    if (selectedTracks.isNotEmpty) ...[
+                      DropdownButtonFormField<String>(
+                        value: selectedTrack,
+                        decoration: const InputDecoration(
+                          labelText: 'Add this skill to',
+                        ),
+                        items: selectedTracks
+                            .map(
+                              (track) => DropdownMenuItem<String>(
+                                value: track,
+                                child: Text(track),
+                              ),
+                            )
+                            .toList(),
+                        onChanged: (track) => setState(
+                          () => _selectedTrackForSkill = track,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    ] else ...[
+                      Text(
+                        'Select or add a track before adding skills.',
+                        style: CairnTypography.body(
+                          color: CairnColors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     const SizedBox(height: 12),
                     Row(
                       children: [
@@ -163,7 +259,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
                         SizedBox(
                           height: 54,
                           child: ElevatedButton.icon(
-                            onPressed: () => _addCustomSkill(state),
+                            onPressed: selectedTrack == null ? null : () => _addCustomSkill(state),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: CairnColors.primary,
                               foregroundColor: CairnColors.onPrimary,
@@ -184,7 +280,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
                         ),
                       ],
                     ),
-                    if (availableSuggestions.isNotEmpty) ...[
+                    if (selectedTrack != null && availableSuggestions.isNotEmpty) ...[
                       const SizedBox(height: 12),
                       Wrap(
                         spacing: 8,
@@ -192,7 +288,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
                         children: availableSuggestions.map((s) {
                           return ActionChip(
                             onPressed: () =>
-                                state.addSkill(s, initialLevel: 35),
+                                state.addSkill(s, initialLevel: 35, track: selectedTrack),
                             backgroundColor: CairnColors.surface,
                             side: const BorderSide(color: CairnColors.border),
                             shape: const StadiumBorder(),
@@ -209,13 +305,13 @@ class _SkillsScreenState extends State<SkillsScreen> {
 
                     const SizedBox(height: 24),
                     CairnSectionHeader(
-                      title: 'RATE YOUR SKILLS (${userSkills.length})',
+                      title: 'SELF-REPORTED SKILLS (${userSkills.length})',
                     ),
                     const SizedBox(height: 12),
                     if (userSkills.isEmpty)
                       CairnCard(
                         child: Text(
-                          'Add at least one skill above to generate personalized Insights.',
+                          'Add a track and at least one skill to generate personalized Insights.',
                           style: CairnTypography.body(
                             color: CairnColors.textSecondary,
                           ),
@@ -243,8 +339,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
                                   const SizedBox(width: 4),
                                   IconButton(
                                     tooltip: 'Remove ${skill.name}',
-                                    onPressed: () =>
-                                        state.removeSkill(skill.name),
+                                    onPressed: () => state.removeSkill(skill.name, track: skill.track),
                                     icon: const Icon(
                                       Icons.close_rounded,
                                       size: 18,
@@ -298,7 +393,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
                                     ),
                                     const SizedBox(width: 8),
                                     Text(
-                                      'Drag to adjust',
+                                      'Self-assessment only',
                                       style: CairnTypography.label(
                                         color: CairnColors.textMuted,
                                       ).copyWith(fontSize: 12),
