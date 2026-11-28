@@ -37,8 +37,19 @@ class TeamJoinRequestsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = CairnStateScope.of(context);
-    final requests = state.joinRequests;
-    final pendingCount = state.pendingJoinRequestsCount;
+    final activeTeam = state.activeTeam;
+    final allRequests = state.joinRequests;
+    final requests = activeTeam != null && state.isTeamCreator(activeTeam.id)
+        ? allRequests
+            .where(
+              (request) =>
+                  request.teamName.trim().toLowerCase() ==
+                  activeTeam.name.trim().toLowerCase(),
+            )
+            .toList()
+        : allRequests;
+    final pendingCount =
+        requests.where((request) => request.status == 'Pending').length;
 
     return Scaffold(
       backgroundColor: CairnColors.background,
@@ -70,7 +81,7 @@ class TeamJoinRequestsScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Builders matched to your missing skills waiting for approval.',
+                      'Review people who requested to join your team. Applicants can come from any tech track.',
                       style: CairnTypography.bodyLarge(
                         color: CairnColors.textSecondary,
                       ),
@@ -85,7 +96,7 @@ class TeamJoinRequestsScreen extends StatelessWidget {
                         icon: Icons.people_outline_rounded,
                         title: 'No join requests',
                         description:
-                            'When builders match your open skill slots, their requests will appear here.',
+                            'When someone requests to join your team, their profile will appear here for your approval.',
                         actionLabel: 'Browse teams',
                         onAction: () =>
                             Navigator.of(context).pushNamedAndRemoveUntil(
