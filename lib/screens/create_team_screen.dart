@@ -73,7 +73,7 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
                     ),
                     const SizedBox(height: 22),
                     CairnSectionHeader(
-                      title: 'SKILLS YOU BRING',
+                      title: 'YOUR TRACKS · PROFILE CONTEXT',
                       actionLabel: 'Edit skills',
                       onActionTap: () =>
                           Navigator.of(context).pushNamed(CairnRoutes.skills),
@@ -168,12 +168,12 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Next, Cairn AI writes the brief',
+                                  'The brief comes after the team is ready',
                                   style: CairnTypography.subtitle(),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  'It analyzes all accepted member profiles when you decide the team is ready. The brief is not generated when the team is first created.',
+                                  'After you approve members and mark the team ready, Cairn will analyze their profiles and generate the project brief. Live AI generation is not connected in this prototype yet.',
                                   style: CairnTypography.body(
                                     color: CairnColors.textSecondary,
                                   ),
@@ -187,7 +187,8 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
                     const SizedBox(height: 24),
                     CairnPrimaryButton(
                       label: 'Create recruiting team',
-                      leading: const CairnSparkleIcon(
+                      leading: const Icon(
+                        Icons.group_add_outlined,
                         size: 18,
                         color: CairnColors.onPrimary,
                       ),
