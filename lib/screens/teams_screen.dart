@@ -23,7 +23,6 @@ class _TeamsScreenState extends State<TeamsScreen> {
   final _searchCtrl = TextEditingController();
   String _selectedTrack = 'All';
 
-  static const _filters = ['All', 'Data', 'Mobile', 'Frontend', 'Backend'];
 
   @override
   void dispose() {
@@ -48,6 +47,10 @@ class _TeamsScreenState extends State<TeamsScreen> {
   Widget build(BuildContext context) {
     final state = CairnStateScope.of(context);
     final teams = _filteredTeams(state);
+    final filters = [
+      'All',
+      ...state.teams.map((team) => team.track).toSet().where((track) => track != 'All'),
+    ];
 
     return Column(
       children: [
@@ -76,7 +79,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
-                    children: _filters.map((f) {
+                    children: filters.map((f) {
                       return Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child: CairnSelectChip(
