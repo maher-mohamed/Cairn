@@ -7,6 +7,7 @@ import 'firebase_options.dart';
 import 'data/cairn_demo_data.dart';
 import 'navigation/cairn_routes.dart';
 import 'screens/academy_screen.dart';
+import 'screens/auth_state_gate.dart';
 import 'screens/booking_screen.dart';
 import 'screens/brief_screen.dart';
 import 'screens/cairn_shell_screen.dart';
@@ -102,7 +103,11 @@ class _CairnAppState extends State<CairnApp> {
   Route<dynamic> _onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
       case CairnRoutes.onboarding:
-        return MaterialPageRoute(builder: (_) => const OnboardingScreen());
+        return MaterialPageRoute(
+          builder: (_) => const AuthStateGate(
+            signedOutChild: OnboardingScreen(),
+          ),
+        );
       case CairnRoutes.welcome:
         return MaterialPageRoute(builder: (_) => const WelcomeScreen());
       case CairnRoutes.signup:
