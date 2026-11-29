@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "477242460691",
+    "project_id": "cairn-ddc82",
+    "storage_bucket": "cairn-ddc82.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:477242460691:android:63d45385473f949cf4cde6",
+        "android_client_info": {
+          "package_name": "com.cairn.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDrSfgFbOsrC7TBRvicdxAcRiJ-VoyXpHI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
