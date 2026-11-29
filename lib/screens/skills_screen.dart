@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 
 import '../data/cairn_demo_data.dart';
 import '../navigation/cairn_routes.dart';
 import '../state/cairn_app_state.dart';
+import '../services/firebase_profile_service.dart';
 import '../theme/cairn_colors.dart';
 import '../theme/cairn_spacing.dart';
 import '../theme/cairn_typography.dart';
@@ -91,23 +91,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
     setState(() => _isSaving = true);
 
     try {
-      await FirebaseFirestore.instance.collection('users').doc(user.uid).set(
-        {
-          'interests': state.selectedTracks.toList()..sort(),
-          'skills': state.skills
-              .map(
-                (skill) => {
-                  'name': skill.name,
-                  'level': skill.level,
-                  'track': skill.track,
-                  'source': 'self_reported',
-                },
-              )
-              .toList(),
-          'updatedAt': FieldValue.serverTimestamp(),
-        },
-        SetOptions(merge: true),
-      );
+      await FirebaseProfileService.saveFrom(state, user);
       return true;
     } on FirebaseException catch (e) {
       if (mounted) {
