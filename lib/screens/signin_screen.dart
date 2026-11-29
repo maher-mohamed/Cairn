@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import '../navigation/cairn_routes.dart';
 import '../state/cairn_app_state.dart';
+import '../services/firebase_profile_service.dart';
 import '../theme/cairn_colors.dart';
 import '../theme/cairn_spacing.dart';
 import '../theme/cairn_typography.dart';
@@ -59,10 +60,13 @@ class _SigninScreenState extends State<SigninScreen> {
       if (!mounted) return;
 
       final user = credential.user;
-      CairnStateScope.read(context).updateProfile(
-        name: user?.displayName,
-        email: user?.email,
-      );
+      if (user != null) {
+        await FirebaseProfileService.loadInto(
+          CairnStateScope.read(context),
+          user,
+        );
+      }
+      if (!mounted) return;
 
       Navigator.of(context).pushNamedAndRemoveUntil(
         CairnRoutes.shell,
