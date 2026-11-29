@@ -60,10 +60,31 @@ service cloud.firestore {
       allow update: if signedIn()
         && resource.data.creatorId == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['memberCount', 'updatedAt'])
+          .hasOnly(['memberCount', 'updatedAt', 'lastAddedMemberUid'])
         && request.resource.data.memberCount == resource.data.memberCount + 1
         && request.resource.data.memberCount <= resource.data.maxMembers
-        && request.resource.data.updatedAt == request.time;
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.lastAddedMemberUid is string
+        && !exists(memberPath(teamId, request.resource.data.lastAddedMemberUid))
+        && existsAfter(memberPath(teamId, request.resource.data.lastAddedMemberUid))
+        && getAfter(memberPath(
+          teamId, request.resource.data.lastAddedMemberUid
+        )).data.uid == request.resource.data.lastAddedMemberUid
+        && getAfter(memberPath(
+          teamId, request.resource.data.lastAddedMemberUid
+        )).data.memberStatus == 'active'
+        && getAfter(memberPath(
+          teamId, request.resource.data.lastAddedMemberUid
+        )).data.role == 'member'
+        && getAfter(requestPath(
+          teamId, request.resource.data.lastAddedMemberUid
+        )).data.status == 'accepted'
+        && getAfter(requestPath(
+          teamId, request.resource.data.lastAddedMemberUid
+        )).data.applicantId == request.resource.data.lastAddedMemberUid
+        && getAfter(requestPath(
+          teamId, request.resource.data.lastAddedMemberUid
+        )).data.decisionBy == request.auth.uid;
 
       allow delete: if false;
 
@@ -132,6 +153,21 @@ service cloud.firestore {
                 .hasOnly(['status', 'decisionBy', 'decisionAt', 'updatedAt'])
               && request.resource.data.status in ['accepted', 'declined']
               && request.resource.data.applicantId == applicantUid
+              && (
+                (
+                  request.resource.data.status == 'declined'
+                  && !existsAfter(memberPath(teamId, applicantUid))
+                )
+                ||
+                (
+                  request.resource.data.status == 'accepted'
+                  && existsAfter(memberPath(teamId, applicantUid))
+                  && getAfter(teamPath(teamId)).data.memberCount
+                    == get(teamPath(teamId)).data.memberCount + 1
+                  && getAfter(teamPath(teamId)).data.lastAddedMemberUid
+                    == applicantUid
+                )
+              )
               && request.resource.data.decisionBy == request.auth.uid
               && request.resource.data.decisionAt == request.time
               && request.resource.data.updatedAt == request.time
