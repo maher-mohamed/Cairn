@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/cairn_colors.dart';
 import '../widgets/cairn_bottom_nav.dart';
+import '../widgets/cairn_glass.dart';
 import 'home_screen.dart';
 import 'insights_screen.dart';
 import 'profile_screen.dart';
@@ -25,12 +26,13 @@ class _CairnShellScreenState extends State<CairnShellScreen> {
   late CairnTab _currentTab = widget.initialTab;
 
   void _selectTab(CairnTab tab) {
+    if (tab == _currentTab) return;
     setState(() => _currentTab = tab);
   }
 
   @override
   Widget build(BuildContext context) {
-    final Widget body = switch (_currentTab) {
+    final Widget page = switch (_currentTab) {
       CairnTab.home => HomeScreen(onSwitchTab: _selectTab),
       CairnTab.teams => const TeamsScreen(),
       CairnTab.project => const WorkspaceScreen(),
@@ -40,7 +42,31 @@ class _CairnShellScreenState extends State<CairnShellScreen> {
 
     return Scaffold(
       backgroundColor: CairnColors.background,
-      body: SafeArea(bottom: false, child: body),
+      body: CairnAmbientBackground(
+        child: SafeArea(
+          bottom: false,
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 340),
+            reverseDuration: const Duration(milliseconds: 240),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            transitionBuilder: (child, animation) {
+              final slide = Tween<Offset>(
+                begin: const Offset(0, 0.025),
+                end: Offset.zero,
+              ).animate(animation);
+              return FadeTransition(
+                opacity: animation,
+                child: SlideTransition(position: slide, child: child),
+              );
+            },
+            child: KeyedSubtree(
+              key: ValueKey<CairnTab>(_currentTab),
+              child: page,
+            ),
+          ),
+        ),
+      ),
       bottomNavigationBar: CairnBottomNav(
         currentTab: _currentTab,
         onSelectTab: _selectTab,
