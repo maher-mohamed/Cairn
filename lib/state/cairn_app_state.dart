@@ -16,22 +16,26 @@ export '../models/models.dart';
 
 /// Central reactive application state driving all screens in Cairn.
 class CairnAppState extends ChangeNotifier {
-  CairnAppState() {
-    _teams = List.of(CairnDemoData.teams);
+  /// Demo fixtures are opt-in. Production sessions start with account-owned data only.
+  CairnAppState({bool seedDemoData = false}) {
+    _teams = seedDemoData ? List.of(CairnDemoData.teams) : [];
     _activeTeam = null;
     _tasks = [];
     _milestones = [];
     _chatMessages = [];
-    _joinRequests = List.of(CairnDemoData.joinRequests);
-    _notifications = [
-      const AppNotification(
-        title: 'Welcome to Cairn!',
-        subtitle: 'Explore open teams or create a team of your own.',
-        timeAgo: 'Just now',
-        icon: Icons.celebration_rounded,
-        isRead: false,
-      ),
-    ];
+    _joinRequests =
+        seedDemoData ? List.of(CairnDemoData.joinRequests) : [];
+    _notifications = seedDemoData
+        ? [
+            const AppNotification(
+              title: 'Welcome to Cairn!',
+              subtitle: 'Explore open teams or create a team of your own.',
+              timeAgo: 'Just now',
+              icon: Icons.celebration_rounded,
+              isRead: false,
+            ),
+          ]
+        : [];
   }
 
   Timer? _replyTimer;
@@ -160,6 +164,58 @@ class CairnAppState extends ChangeNotifier {
   bool get marketNewsNotif => _marketNewsNotif;
   bool get visibleToCompanies => _visibleToCompanies;
   String get language => _language;
+
+  // --- Session lifecycle ---
+
+  /// Clears all account-scoped in-memory data before a different user session
+  /// is shown. This intentionally does not restore demo fixtures.
+  void resetForSignedOut() {
+    _replyTimer?.cancel();
+    _replyTimer = null;
+
+    _userName = '';
+    _email = '';
+    _headline = 'Builder · Set your goals';
+    _isPlusPlan = false;
+
+    _selectedTracks.clear();
+    _skills.clear();
+
+    _teams.clear();
+    _activeTeam = null;
+    _ownedTeamId = null;
+    _hasActiveProject = false;
+    _pendingJoinTeamIds.clear();
+    _activeProjectTitle = '';
+    _activeProjectSubtitle = '';
+    _activeProjectGoal = '';
+    _briefRequirements = [];
+    _daysLeft = 0;
+    _milestones = [];
+    _tasks = [];
+    _chatMessages.clear();
+
+    for (var i = 0; i < _submittedChecks.length; i++) {
+      _submittedChecks[i] = false;
+    }
+    _repoLink = '';
+    _demoLink = '';
+    _verifiedReviews.clear();
+
+    _bookings.clear();
+    _registeredCompetitions.clear();
+    _appliedCompanies.clear();
+    _joinRequests.clear();
+    _notifications.clear();
+
+    _teamActivityNotif = true;
+    _deadlineNotif = true;
+    _marketNewsNotif = false;
+    _visibleToCompanies = true;
+    _language = 'English';
+
+    notifyListeners();
+  }
 
   // --- Mutations ---
 
