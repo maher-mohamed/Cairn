@@ -13,8 +13,8 @@ abstract final class CairnSpacing {
   static const double cardPaddingLarge = 20.0;
 
   static const double appBarHeight = 58.0;
-  static const double bottomNavHeight = 56.0;
-  static const double bottomNavSlotHeight = 64.0;
+  static const double bottomNavHeight = 60.0;
+  static const double bottomNavSlotHeight = 70.0;
   static const double buttonHeight = 50.0;
   static const double inputHeight = 52.0;
   static const double chipHeight = 34.0;
