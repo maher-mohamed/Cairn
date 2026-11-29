@@ -76,6 +76,20 @@ class TeamRepository {
         );
   }
 
+  Stream<TeamJoinRequestRecord?> watchMyRequest(String teamId) {
+    final user = _currentUser;
+    return _teams
+        .doc(teamId)
+        .collection('joinRequests')
+        .doc(user.uid)
+        .snapshots()
+        .map(
+          (document) => document.exists
+              ? TeamJoinRequestRecord.fromDocument(document)
+              : null,
+        );
+  }
+
   /// Creates a recruiting team and its creator membership atomically.
   Future<TeamRecord> createTeam({
     required String name,
