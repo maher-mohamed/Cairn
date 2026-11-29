@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/cairn_colors.dart';
@@ -41,11 +43,21 @@ class CairnTopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final canPop = showBack || Navigator.of(context).canPop();
 
-    return Container(
-      height: 56,
-      padding: const EdgeInsets.symmetric(horizontal: CairnSpacing.screenHorizontal),
-      color: CairnColors.background,
-      child: Row(
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+        child: Container(
+          height: 56,
+          padding: const EdgeInsets.symmetric(horizontal: CairnSpacing.screenHorizontal),
+          decoration: BoxDecoration(
+            color: CairnColors.background.withValues(alpha: 0.76),
+            border: Border(
+              bottom: BorderSide(
+                color: CairnColors.borderSubtle.withValues(alpha: 0.72),
+              ),
+            ),
+          ),
+          child: Row(
         children: [
           if (showBack && centerBrand) ...[
             _BackButton(onPressed: onBack ?? () => Navigator.of(context).maybePop()),
@@ -95,6 +107,8 @@ class CairnTopBar extends StatelessWidget {
               ),
           ],
         ],
+          ),
+        ),
       ),
     );
   }
