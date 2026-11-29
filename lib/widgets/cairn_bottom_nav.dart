@@ -66,15 +66,15 @@ class CairnBottomNav extends StatelessWidget {
                                   boxShadow: [
                                     BoxShadow(
                                       color: Colors.black.withValues(alpha: 0.30),
-                                      blurRadius: 24,
-                                      spreadRadius: -8,
-                                      offset: const Offset(0, 10),
+                                      blurRadius: 20,
+                                      spreadRadius: -9,
+                                      offset: const Offset(0, 8),
                                     ),
                                     BoxShadow(
-                                      color: CairnColors.primary.withValues(alpha: 0.08),
-                                      blurRadius: 18,
-                                      spreadRadius: -5,
-                                      offset: const Offset(0, 2),
+                                      color: CairnColors.primary.withValues(alpha: 0.045),
+                                      blurRadius: 16,
+                                      spreadRadius: -7,
+                                      offset: const Offset(0, 1),
                                     ),
                                   ],
                                 ),
@@ -90,13 +90,13 @@ class CairnBottomNav extends StatelessWidget {
                                           begin: Alignment.topLeft,
                                           end: Alignment.bottomRight,
                                           colors: [
-                                            CairnColors.surfaceElevated.withValues(alpha: 0.94),
-                                            CairnColors.surface.withValues(alpha: 0.90),
-                                            CairnColors.background.withValues(alpha: 0.95),
+                                            CairnColors.surfaceElevated.withValues(alpha: 0.82),
+                                            CairnColors.surface.withValues(alpha: 0.76),
+                                            CairnColors.background.withValues(alpha: 0.84),
                                           ],
                                         ),
                                         border: Border.all(
-                                          color: CairnColors.textPrimary.withValues(alpha: 0.14),
+                                          color: CairnColors.textPrimary.withValues(alpha: 0.10),
                                           width: 1,
                                         ),
                                       ),
@@ -169,7 +169,7 @@ class CairnBottomNav extends StatelessWidget {
                             ),
                             Positioned(
                               left: animatedCenter - 27,
-                              top: -10,
+                              top: -9,
                               child: _FloatingNavAction(
                                 tab: currentTab,
                                 onTap: () => onSelectTab(currentTab),
@@ -325,7 +325,7 @@ class _FloatingNavAction extends StatelessWidget {
                 offset: const Offset(0, 9),
               ),
               BoxShadow(
-                color: Colors.white.withValues(alpha: 0.26),
+                color: Colors.white.withValues(alpha: 0.18),
                 blurRadius: 1,
                 offset: const Offset(0, -1),
               ),
