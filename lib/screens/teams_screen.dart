@@ -1,17 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../data/cairn_demo_data.dart';
+import '../models/team_record.dart';
 import '../navigation/cairn_routes.dart';
+import '../repositories/team_repository.dart';
 import '../state/cairn_app_state.dart';
 import '../theme/cairn_colors.dart';
 import '../theme/cairn_spacing.dart';
 import '../theme/cairn_typography.dart';
 import '../widgets/cairn_app_bar.dart';
+import '../widgets/cairn_bottom_nav.dart';
 import '../widgets/cairn_cards.dart';
 import '../widgets/cairn_inputs.dart';
 import 'empty_state_screen.dart';
 
-/// Screen 06: Open team directory. Profile fit is advisory, never an admission gate.
+/// Live recruiting-team directory. Only Firestore records are displayed.
 class TeamsScreen extends StatefulWidget {
   const TeamsScreen({super.key});
 
@@ -21,8 +23,7 @@ class TeamsScreen extends StatefulWidget {
 
 class _TeamsScreenState extends State<TeamsScreen> {
   final _searchCtrl = TextEditingController();
-  String _selectedTrack = 'All';
-
+  final _teamRepository = TeamRepository();
 
   @override
   void dispose() {
@@ -30,27 +31,17 @@ class _TeamsScreenState extends State<TeamsScreen> {
     super.dispose();
   }
 
-  List<TeamItem> _filteredTeams(CairnAppState state) {
+  List<TeamRecord> _filterTeams(List<TeamRecord> teams) {
     final query = _searchCtrl.text.trim().toLowerCase();
-    return state.teams.where((team) {
-      final trackOk = _selectedTrack == 'All' ||
-          team.track.toLowerCase().contains(_selectedTrack.toLowerCase());
-      if (!trackOk) return false;
-      if (query.isEmpty) return true;
-      return team.name.toLowerCase().contains(query) ||
-          team.track.toLowerCase().contains(query) ||
-          team.needs.any((n) => n.toLowerCase().contains(query));
-    }).toList();
+    if (query.isEmpty) return teams;
+    return teams
+        .where((team) => team.name.toLowerCase().contains(query))
+        .toList(growable: false);
   }
 
   @override
   Widget build(BuildContext context) {
     final state = CairnStateScope.of(context);
-    final teams = _filteredTeams(state);
-    final filters = [
-      'All',
-      ...state.teams.expand((team) => team.track.split(' · ')).toSet().where((track) => track != 'All'),
-    ];
 
     return Column(
       children: [
@@ -72,126 +63,135 @@ class _TeamsScreenState extends State<TeamsScreen> {
               children: [
                 CairnSearchField(
                   controller: _searchCtrl,
-                  hintText: 'Search teams or skills',
+                  hintText: 'Search open teams',
                   onChanged: (_) => setState(() {}),
                 ),
-                const SizedBox(height: 14),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: filters.map((f) {
-                      return Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: CairnSelectChip(
-                          label: f,
-                          selected: _selectedTrack == f,
-                          onTap: () => setState(() => _selectedTrack = f),
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                ),
                 const SizedBox(height: 20),
-                CairnSectionHeader(
-                  title: '${teams.length} OPEN TEAMS',
-                  actionLabel: '+ Start team',
-                  onActionTap: () =>
-                      Navigator.of(context).pushNamed(CairnRoutes.createTeam),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Request to join any open team, regardless of your track. The team creator approves every request.',
-                  style: CairnTypography.body(
-                    color: CairnColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                if (teams.isEmpty)
-                  CairnEmptyState(
-                    icon: Icons.search_off_rounded,
-                    title: _searchCtrl.text.trim().isNotEmpty
-                        ? 'No teams match "${_searchCtrl.text.trim()}"'
-                        : 'No $_selectedTrack teams right now',
-                    description:
-                        'Try clearing the filter or create a new team.',
-                    actionLabel: 'Reset filters',
-                    onAction: () => setState(() {
-                      _searchCtrl.clear();
-                      _selectedTrack = 'All';
-                    }),
-                  )
-                else
-                  for (final team in teams) ...[
-                    CairnCard(
-                      onTap: () => Navigator.of(context).pushNamed(
-                        CairnRoutes.teamDetail,
-                        arguments: team,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  team.name,
-                                  style: CairnTypography.title(),
-                                ),
-                              ),
-                              if (state.activeTeam?.id == team.id) ...[
-                                const CairnBadge(
-                                  label: 'Active',
-                                  tone: CairnBadgeTone.blue,
-                                ),
-                                const SizedBox(width: 6),
-                              ],
-                              CairnBadge(
-                                label: 'Fit ${state.matchPercentForTeam(team)}%',
-                                tone: CairnBadgeTone.emerald,
-                              ),
-                            ],
+                StreamBuilder<List<TeamRecord>>(
+                  stream: _teamRepository.watchOpenTeams(),
+                  builder: (context, snapshot) {
+                    if (snapshot.hasError) {
+                      return CairnEmptyState(
+                        icon: Icons.cloud_off_outlined,
+                        title: 'Teams could not be loaded',
+                        description:
+                            'Check your connection and try opening this page again.',
+                        actionLabel: 'Retry',
+                        onAction: () => setState(() {}),
+                      );
+                    }
+
+                    if (!snapshot.hasData) {
+                      return const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 56),
+                        child: Center(child: CircularProgressIndicator()),
+                      );
+                    }
+
+                    final teams = _filterTeams(snapshot.data!);
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        CairnSectionHeader(
+                          title: '${teams.length} OPEN TEAMS',
+                          actionLabel: '+ Start team',
+                          onActionTap: () => Navigator.of(context)
+                              .pushNamed(CairnRoutes.createTeam),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Browse real teams and request to join. Every request is reviewed by the team creator.',
+                          style: CairnTypography.body(
+                            color: CairnColors.textSecondary,
                           ),
-                          const SizedBox(height: 6),
-                          Text(
-                            '${team.track} · ${team.level} · ${team.currentMembers} of ${team.maxMembers} members',
-                            style: CairnTypography.body(
-                              color: CairnColors.textSecondary,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Expanded(
-                                child: Wrap(
-                                  spacing: 8,
-                                  runSpacing: 8,
-                                  children: const [
-                                    CairnBadge(
-                                      label: 'Open to all tech tracks',
-                                      tone: CairnBadgeTone.neutral,
-                                    ),
-                                  ],
-                                ),
+                        ),
+                        const SizedBox(height: 14),
+                        if (teams.isEmpty)
+                          CairnEmptyState(
+                            icon: Icons.groups_outlined,
+                            title: _searchCtrl.text.trim().isEmpty
+                                ? 'No open teams yet'
+                                : 'No teams match your search',
+                            description: _searchCtrl.text.trim().isEmpty
+                                ? 'Create the first team or check back when new teams are recruiting.'
+                                : 'Try another team name or clear your search.',
+                            actionLabel: _searchCtrl.text.trim().isEmpty
+                                ? 'Create a team'
+                                : 'Clear search',
+                            onAction: () {
+                              if (_searchCtrl.text.trim().isEmpty) {
+                                Navigator.of(context)
+                                    .pushNamed(CairnRoutes.createTeam);
+                              } else {
+                                _searchCtrl.clear();
+                                setState(() {});
+                              }
+                            },
+                          )
+                        else
+                          for (final team in teams) ...[
+                            CairnCard(
+                              onTap: () => Navigator.of(context).pushNamed(
+                                CairnRoutes.teamDetail,
+                                arguments: team,
                               ),
-                              const SizedBox(width: 8),
-                              CairnAvatarStack(
-                                members: team.members
-                                    .map(
-                                      (m) => (
-                                        letter: m.letter,
-                                        color: m.color,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          team.name,
+                                          style: CairnTypography.title(),
+                                        ),
                                       ),
-                                    )
-                                    .toList(),
+                                      const CairnBadge(
+                                        label: 'Recruiting',
+                                        tone: CairnBadgeTone.emerald,
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    '${team.memberCount} of ${team.maxMembers} members',
+                                    style: CairnTypography.body(
+                                      color: CairnColors.textSecondary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.groups_2_outlined,
+                                        size: 17,
+                                        color: CairnColors.textSecondary,
+                                      ),
+                                      const SizedBox(width: 7),
+                                      Expanded(
+                                        child: Text(
+                                          'Open to every tech track',
+                                          style: CairnTypography.body(
+                                            color: CairnColors.textSecondary,
+                                          ),
+                                        ),
+                                      ),
+                                      const Icon(
+                                        Icons.arrow_forward_ios_rounded,
+                                        size: 14,
+                                        color: CairnColors.textSecondary,
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                  ],
+                            ),
+                            const SizedBox(height: 12),
+                          ],
+                      ],
+                    );
+                  },
+                ),
               ],
             ),
           ),
