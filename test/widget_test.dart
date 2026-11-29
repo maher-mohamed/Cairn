@@ -50,17 +50,37 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Create your account'), findsOneWidget);
 
+      await tester.tap(find.textContaining('I agree to the Terms'));
+      await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Create account').last);
       await tester.tap(find.text('Create account').last);
       await tester.pumpAndSettle();
-      expect(find.text('What do you build?'), findsOneWidget);
 
+      // Firebase signup must not advance without the required account details.
+      expect(find.text('Please enter your full name.'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Interests onboarding can continue into the app shell',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        const CairnApp(initialRoute: CairnRoutes.interests),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('What do you build?'), findsOneWidget);
       await tester.ensureVisible(find.text('Continue'));
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('Youssef'), findsWidgets);
       expect(find.text('No active project'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     },
   );
 
