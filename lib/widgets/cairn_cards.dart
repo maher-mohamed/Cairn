@@ -66,7 +66,7 @@ class CairnCard extends StatelessWidget {
                   .withValues(alpha: 0.92),
               width: 1,
             ),
-            boxShadow: const [
+            boxShadow: [
               BoxShadow(
                 color: CairnColors.primary.withValues(alpha: 0.055),
                 blurRadius: 26,
