@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/cairn_colors.dart';
 import '../theme/cairn_spacing.dart';
+import '../theme/cairn_motion.dart';
 
 class CairnAmbientBackground extends StatelessWidget {
   const CairnAmbientBackground({super.key, required this.child});
@@ -84,7 +85,7 @@ class CairnGlassPanel extends StatelessWidget {
   Widget build(BuildContext context) => ClipRRect(
         borderRadius: BorderRadius.circular(radius),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
           child: Container(
             padding: padding,
             decoration: BoxDecoration(
@@ -115,7 +116,31 @@ class CairnGlassPanel extends StatelessWidget {
                 ),
               ],
             ),
-            child: child,
+            child: Stack(
+              fit: StackFit.passthrough,
+              children: [
+                child,
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: IgnorePointer(
+                    child: Container(
+                      height: 1,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            CairnColors.textPrimary.withValues(alpha: 0.22),
+                            CairnColors.primary.withValues(alpha: 0.12),
+                            CairnColors.textPrimary.withValues(alpha: 0.015),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       );
@@ -126,8 +151,8 @@ class CairnReveal extends StatefulWidget {
     super.key,
     required this.child,
     this.delay = Duration.zero,
-    this.duration = const Duration(milliseconds: 620),
-    this.offset = 18,
+    this.duration = CairnMotion.reveal,
+    this.offset = 22,
   });
 
   final Widget child;
@@ -156,6 +181,13 @@ class _CairnRevealState extends State<CairnReveal>
     parent: _controller,
     curve: Curves.easeOutCubic,
   ));
+  late final Animation<double> _scale = Tween<double>(
+    begin: 0.975,
+    end: 1,
+  ).animate(CurvedAnimation(
+    parent: _controller,
+    curve: Curves.easeOutBack,
+  ));
 
   @override
   void initState() {
@@ -174,6 +206,9 @@ class _CairnRevealState extends State<CairnReveal>
   @override
   Widget build(BuildContext context) => FadeTransition(
         opacity: _opacity,
-        child: SlideTransition(position: _slide, child: widget.child),
+        child: SlideTransition(
+          position: _slide,
+          child: ScaleTransition(scale: _scale, child: widget.child),
+        ),
       );
 }
