@@ -493,10 +493,11 @@ class _SkillsScreenState extends State<SkillsScreen> {
                         onPressed: _isSaving
                             ? null
                             : () async {
-                                if (!await _persistProfile(state) || !mounted) {
-                                  return;
-                                }
-                                Navigator.of(context).pushNamedAndRemoveUntil(
+                                final navigator = Navigator.of(context);
+                                final saved = await _persistProfile(state);
+                                if (!mounted || !saved) return;
+
+                                navigator.pushNamedAndRemoveUntil(
                                   CairnRoutes.shell,
                                   (route) => false,
                                 );
@@ -508,10 +509,11 @@ class _SkillsScreenState extends State<SkillsScreen> {
                         onPressed: _isSaving
                             ? null
                             : () async {
-                                if (!await _persistProfile(state) || !mounted) {
-                                  return;
-                                }
-                                Navigator.of(context).pushNamedAndRemoveUntil(
+                                final navigator = Navigator.of(context);
+                                final saved = await _persistProfile(state);
+                                if (!mounted || !saved) return;
+
+                                navigator.pushNamedAndRemoveUntil(
                                   CairnRoutes.shell,
                                   (route) => false,
                                 );
@@ -523,17 +525,19 @@ class _SkillsScreenState extends State<SkillsScreen> {
                         onPressed: _isSaving
                             ? null
                             : () async {
-                                if (!await _persistProfile(state) || !mounted) {
-                                  return;
-                                }
-                                ScaffoldMessenger.of(context).showSnackBar(
+                                final messenger = ScaffoldMessenger.of(context);
+                                final navigator = Navigator.of(context);
+                                final saved = await _persistProfile(state);
+                                if (!mounted || !saved) return;
+
+                                messenger.showSnackBar(
                                   const SnackBar(
                                     content: Text(
                                       'Skills updated! Insights & team matches refreshed.',
                                     ),
                                   ),
                                 );
-                                Navigator.of(context).pushNamedAndRemoveUntil(
+                                navigator.pushNamedAndRemoveUntil(
                                   CairnRoutes.shell,
                                   (r) => false,
                                   arguments: CairnTab.learn,
