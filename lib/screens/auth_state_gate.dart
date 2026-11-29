@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../screens/cairn_shell_screen.dart';
 import '../state/cairn_app_state.dart';
+import '../theme/cairn_colors.dart';
 
 /// Restores an existing Firebase session before showing the signed-out flow.
 class AuthStateGate extends StatefulWidget {
@@ -77,7 +78,7 @@ class _AuthStateGateState extends State<AuthStateGate> {
 
     if (_isChecking) {
       return const Scaffold(
-        backgroundColor: Color(0xFF0F1115),
+        backgroundColor: CairnColors.background,
         body: Center(
           child: CircularProgressIndicator(),
         ),
