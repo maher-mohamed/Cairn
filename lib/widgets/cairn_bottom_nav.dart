@@ -293,7 +293,7 @@ class _CenterNavAction extends StatelessWidget {
                       Icon(
                         Icons.grid_view_rounded,
                         size: 22,
-                        color: CairnColors.onPrimary,
+                        color: CairnColors.textPrimary,
                       ),
                     ],
                   ),
