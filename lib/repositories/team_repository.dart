@@ -273,6 +273,7 @@ class TeamRepository {
         });
         transaction.update(teamRef, {
           'memberCount': memberCount + 1,
+          'lastAddedMemberUid': applicantId,
           'updatedAt': FieldValue.serverTimestamp(),
         });
       }
