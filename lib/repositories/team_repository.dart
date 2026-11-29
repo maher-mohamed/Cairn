@@ -178,6 +178,9 @@ class TeamRepository {
       }
 
       final now = FieldValue.serverTimestamp();
+      final existingCreatedAt = requestSnapshot.exists
+          ? requestSnapshot.data()!['createdAt']
+          : null;
       transaction.set(
         requestRef,
         {
@@ -185,9 +188,7 @@ class TeamRepository {
           'displayName': _displayName(user),
           'status': 'pending',
           'message': message?.trim(),
-          'createdAt': requestSnapshot.exists
-              ? requestSnapshot.data()?['createdAt'] ?? now
-              : now,
+          'createdAt': existingCreatedAt ?? now,
           'updatedAt': now,
           'decisionBy': FieldValue.delete(),
           'decisionAt': FieldValue.delete(),
