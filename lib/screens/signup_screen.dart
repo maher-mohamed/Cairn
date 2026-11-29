@@ -154,10 +154,17 @@ class _SignupScreenState extends State<SignupScreen> {
 
       _showMessage(message);
     } on FirebaseException {
-      if (!mounted) return;
+      try {
+        if (FirebaseAuth.instance.currentUser != null) {
+          await FirebaseAuth.instance.signOut();
+        }
+      } catch (_) {
+        // The next sign-in can retry creating the missing profile document.
+      }
 
+      if (!mounted) return;
       _showMessage(
-        'Your authentication account was created, but your profile could not be saved. Please contact support.',
+        'Your account was created, but profile setup failed. Please sign in again to retry.',
       );
     } catch (e) {
       if (!mounted) return;
