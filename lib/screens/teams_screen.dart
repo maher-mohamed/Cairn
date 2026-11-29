@@ -1,3 +1,4 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/team_record.dart';
@@ -22,7 +23,8 @@ class TeamsScreen extends StatefulWidget {
 
 class _TeamsScreenState extends State<TeamsScreen> {
   final _searchCtrl = TextEditingController();
-  final _teamRepository = TeamRepository();
+  TeamRepository? _repository;
+  TeamRepository get _teamRepository => _repository ??= TeamRepository();
 
   @override
   void dispose() {
@@ -66,7 +68,17 @@ class _TeamsScreenState extends State<TeamsScreen> {
                   onChanged: (_) => setState(() {}),
                 ),
                 const SizedBox(height: 20),
-                StreamBuilder<List<TeamRecord>>(
+                if (Firebase.apps.isEmpty)
+                  CairnEmptyState(
+                    icon: Icons.cloud_off_outlined,
+                    title: 'Team directory unavailable',
+                    description:
+                        'The Firebase connection is not ready. Please try again in a moment.',
+                    actionLabel: 'Retry',
+                    onAction: () => setState(() {}),
+                  )
+                else
+                  StreamBuilder<List<TeamRecord>>(
                   stream: _teamRepository.watchOpenTeams(),
                   builder: (context, snapshot) {
                     if (snapshot.hasError) {
