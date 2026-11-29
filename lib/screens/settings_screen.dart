@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import '../navigation/cairn_routes.dart';
 import '../state/cairn_app_state.dart';
@@ -178,11 +179,26 @@ class SettingsScreen extends StatelessWidget {
                             color: CairnColors.borderSubtle,
                           ),
                           InkWell(
-                            onTap: () =>
+                            onTap: () async {
+                              try {
+                                await FirebaseAuth.instance.signOut();
+                                if (!context.mounted) return;
+
                                 Navigator.of(context).pushNamedAndRemoveUntil(
-                              CairnRoutes.signedOut,
-                              (r) => false,
-                            ),
+                                  CairnRoutes.signedOut,
+                                  (r) => false,
+                                );
+                              } catch (_) {
+                                if (!context.mounted) return;
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                      'Unable to sign out. Please try again.',
+                                    ),
+                                  ),
+                                );
+                              }
+                            },
                             child: Padding(
                               padding: const EdgeInsets.symmetric(vertical: 12),
                               child: Row(
