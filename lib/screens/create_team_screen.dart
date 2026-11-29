@@ -69,7 +69,7 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
 
     return Scaffold(
       backgroundColor: CairnColors.background,
-      body: SafeArea(
+      body: SafeArea(top: false,
         bottom: false,
         child: Column(
           children: [
