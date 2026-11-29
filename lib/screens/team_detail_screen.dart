@@ -117,7 +117,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
 
                 return Scaffold(
                   backgroundColor: CairnColors.background,
-                  body: SafeArea(
+                  body: SafeArea(top: false,
                     bottom: false,
                     child: Column(
                       children: [
@@ -357,7 +357,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
   Widget _buildLoading(BuildContext context, CairnAppState state) {
     return Scaffold(
       backgroundColor: CairnColors.background,
-      body: SafeArea(
+      body: SafeArea(top: false,
         child: Column(
           children: [
             CairnTopBar.title(title: 'Team detail', showBack: true),
@@ -386,7 +386,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
   ) {
     return Scaffold(
       backgroundColor: CairnColors.background,
-      body: SafeArea(
+      body: SafeArea(top: false,
         child: Column(
           children: [
             CairnTopBar.title(title: 'Team detail', showBack: true),
