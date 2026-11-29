@@ -54,81 +54,86 @@ class AcademyScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       CairnReveal(
-                        child: CairnGlassPanel(
-                          padding: const EdgeInsets.all(22),
-                          tint: CairnColors.emeraldTintBg,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            final compact = constraints.maxWidth < 360;
+                            return CairnGlassPanel(
+                              padding: EdgeInsets.all(compact ? 18 : 22),
+                              tint: CairnColors.emeraldTintBg,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Container(
-                                    width: 42,
-                                    height: 42,
-                                    decoration: BoxDecoration(
-                                      color: CairnColors.primary
-                                          .withValues(alpha: 0.14),
-                                      borderRadius: BorderRadius.circular(14),
-                                      border: Border.all(
-                                        color: CairnColors.primary
-                                            .withValues(alpha: 0.24),
+                                  Row(
+                                    children: [
+                                      Container(
+                                        width: compact ? 38 : 42,
+                                        height: compact ? 38 : 42,
+                                        decoration: BoxDecoration(
+                                          color: CairnColors.primary
+                                              .withValues(alpha: 0.14),
+                                          borderRadius: BorderRadius.circular(13),
+                                          border: Border.all(
+                                            color: CairnColors.primary
+                                                .withValues(alpha: 0.24),
+                                          ),
+                                        ),
+                                        child: const Icon(
+                                          Icons.auto_awesome_rounded,
+                                          color: CairnColors.primary,
+                                          size: 21,
+                                        ),
                                       ),
-                                    ),
-                                    child: const Icon(
-                                      Icons.auto_awesome_rounded,
-                                      color: CairnColors.primary,
-                                      size: 22,
+                                      const Spacer(),
+                                      const CairnBadge(
+                                        label: 'YOUR LEARNING SPACE',
+                                        tone: CairnBadgeTone.emerald,
+                                      ),
+                                    ],
+                                  ),
+                                  SizedBox(height: compact ? 18 : 22),
+                                  Text(
+                                    'Build skills that\nship real work.',
+                                    style: CairnTypography.displayLarge().copyWith(
+                                      height: 1.08,
+                                      fontSize: compact ? 29 : 33,
                                     ),
                                   ),
-                                  const Spacer(),
-                                  const CairnBadge(
-                                    label: 'YOUR LEARNING SPACE',
-                                    tone: CairnBadgeTone.emerald,
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 22),
-                              Text(
-                                'Build skills that\nship real work.',
-                                style: CairnTypography.displayLarge().copyWith(
-                                  height: 1.08,
-                                  fontSize: 34,
-                                ),
-                              ),
-                              const SizedBox(height: 10),
-                              Text(
-                                'A clear view of your strengths, focus areas, and what to learn next.',
-                                style: CairnTypography.bodyLarge(
-                                  color: CairnColors.textSecondary,
-                                ),
-                              ),
-                              const SizedBox(height: 22),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: _HeroMetric(
-                                      value: '${skills.length}',
-                                      label: 'Skills tracked',
+                                  const SizedBox(height: 9),
+                                  Text(
+                                    'A clear view of your strengths, focus areas, and what to learn next.',
+                                    style: CairnTypography.bodyLarge(
+                                      color: CairnColors.textSecondary,
                                     ),
                                   ),
-                                  _metricDivider(),
-                                  Expanded(
-                                    child: _HeroMetric(
-                                      value: '${state.strengths.length}',
-                                      label: 'Strengths',
-                                    ),
-                                  ),
-                                  _metricDivider(),
-                                  Expanded(
-                                    child: _HeroMetric(
-                                      value: '${state.gaps.length}',
-                                      label: 'Focus areas',
-                                    ),
+                                  SizedBox(height: compact ? 18 : 22),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: _HeroMetric(
+                                          value: '${skills.length}',
+                                          label: 'Skills tracked',
+                                        ),
+                                      ),
+                                      _metricDivider(),
+                                      Expanded(
+                                        child: _HeroMetric(
+                                          value: '${state.strengths.length}',
+                                          label: 'Strengths',
+                                        ),
+                                      ),
+                                      _metricDivider(),
+                                      Expanded(
+                                        child: _HeroMetric(
+                                          value: '${state.gaps.length}',
+                                          label: 'Focus areas',
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),
-                            ],
-                          ),
+                            );
+                          },
                         ),
                       ),
                       const SizedBox(height: 28),
