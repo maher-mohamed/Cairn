@@ -1,6 +1,9 @@
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:firebase_core/firebase_core.dart';
 
+import 'firebase_options.dart';
 import 'data/cairn_demo_data.dart';
 import 'navigation/cairn_routes.dart';
 import 'screens/academy_screen.dart';
@@ -37,8 +40,13 @@ import 'theme/cairn_typography.dart';
 import 'widgets/cairn_app_bar.dart';
 import 'widgets/cairn_bottom_nav.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
@@ -47,6 +55,7 @@ void main() {
       systemNavigationBarIconBrightness: Brightness.light,
     ),
   );
+
   runApp(const CairnApp());
 }
 

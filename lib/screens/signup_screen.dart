@@ -1,4 +1,7 @@
+
 import 'package:material_ui/material_ui.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../navigation/cairn_routes.dart';
 import '../state/cairn_app_state.dart';
@@ -18,10 +21,12 @@ class SignupScreen extends StatefulWidget {
 }
 
 class _SignupScreenState extends State<SignupScreen> {
-  final _nameCtrl = TextEditingController(text: 'Youssef Adel');
-  final _emailCtrl = TextEditingController(text: 'youssef@example.com');
-  final _passwordCtrl = TextEditingController(text: 'cairn2026demo');
-  bool _agreed = true;
+  final _nameCtrl = TextEditingController();
+  final _emailCtrl = TextEditingController();
+  final _passwordCtrl = TextEditingController();
+
+  bool _agreed = false;
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -31,15 +36,142 @@ class _SignupScreenState extends State<SignupScreen> {
     super.dispose();
   }
 
-  void _submit() {
-    CairnStateScope.read(context).updateProfile(
-      name: _nameCtrl.text,
-      email: _emailCtrl.text,
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
     );
-    Navigator.of(context).pushNamedAndRemoveUntil(
-      CairnRoutes.interests,
-      (route) => route.isFirst,
-    );
+  }
+
+  String? _validateInputs() {
+    final name = _nameCtrl.text.trim();
+    final email = _emailCtrl.text.trim();
+    final password = _passwordCtrl.text;
+
+    if (name.isEmpty) {
+      return 'Please enter your full name.';
+    }
+
+    if (email.isEmpty ||
+        !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
+      return 'Please enter a valid email address.';
+    }
+
+    if (password.length < 8) {
+      return 'Password must be at least 8 characters.';
+    }
+
+    if (!RegExp(r'\d').hasMatch(password)) {
+      return 'Password must contain at least one number.';
+    }
+
+    if (!_agreed) {
+      return 'Please agree to the Terms and Privacy Policy.';
+    }
+
+    return null;
+  }
+
+  Future<void> _submit() async {
+    if (_isLoading) return;
+
+    final validationError = _validateInputs();
+
+    if (validationError != null) {
+      _showMessage(validationError);
+      return;
+    }
+
+    final name = _nameCtrl.text.trim();
+    final email = _emailCtrl.text.trim();
+    final password = _passwordCtrl.text;
+
+    setState(() => _isLoading = true);
+
+    try {
+      final credential = await FirebaseAuth.instance
+          .createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+
+      final user = credential.user;
+
+      if (user == null) {
+        throw Exception('Account creation returned no user.');
+      }
+
+      await user.updateDisplayName(name);
+
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .set({
+        'uid': user.uid,
+        'name': name,
+        'email': email,
+        'createdAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+        'interests': [],
+        'skills': [],
+        'photoUrl': null,
+      });
+
+      if (!mounted) return;
+
+      CairnStateScope.read(context).updateProfile(
+        name: name,
+        email: email,
+      );
+
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        CairnRoutes.interests,
+        (route) => route.isFirst,
+      );
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+
+      String message;
+
+      switch (e.code) {
+        case 'email-already-in-use':
+          message = 'This email is already registered.';
+          break;
+        case 'invalid-email':
+          message = 'Please enter a valid email address.';
+          break;
+        case 'weak-password':
+          message = 'Please choose a stronger password.';
+          break;
+        case 'operation-not-allowed':
+          message = 'Email registration is not enabled.';
+          break;
+        case 'network-request-failed':
+          message = 'Network error. Please check your connection.';
+          break;
+        default:
+          message = e.message ?? 'Something went wrong. Please try again.';
+      }
+
+      _showMessage(message);
+    } on FirebaseException {
+      if (!mounted) return;
+
+      _showMessage(
+        'Your authentication account was created, but your profile could not be saved. Please contact support.',
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      _showMessage('Something went wrong. Please try again.');
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
+  }
+
+  void _showOAuthMessage(String provider) {
+    _showMessage('$provider sign-in is not configured yet.');
   }
 
   @override
@@ -95,20 +227,26 @@ class _SignupScreenState extends State<SignupScreen> {
                     const SizedBox(height: 18),
                     CairnCheckboxRow(
                       value: _agreed,
-                      onChanged: (v) => setState(() => _agreed = v),
+                      onChanged: (value) {
+                        setState(() => _agreed = value);
+                      },
                       label:
                           'I agree to the Terms and Privacy Policy, and I understand a project brief cannot be changed once locked.',
                     ),
                     const SizedBox(height: 22),
                     CairnPrimaryButton(
-                      label: 'Create account',
-                      onPressed: _agreed ? _submit : null,
+                      label: _isLoading
+                          ? 'Creating account...'
+                          : 'Create account',
+                      onPressed: (_agreed && !_isLoading) ? _submit : null,
                     ),
                     const SizedBox(height: 20),
                     Row(
                       children: [
                         const Expanded(
-                          child: Divider(color: CairnColors.borderSubtle),
+                          child: Divider(
+                            color: CairnColors.borderSubtle,
+                          ),
                         ),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -120,7 +258,9 @@ class _SignupScreenState extends State<SignupScreen> {
                           ),
                         ),
                         const Expanded(
-                          child: Divider(color: CairnColors.borderSubtle),
+                          child: Divider(
+                            color: CairnColors.borderSubtle,
+                          ),
                         ),
                       ],
                     ),
@@ -131,7 +271,7 @@ class _SignupScreenState extends State<SignupScreen> {
                           child: CairnOAuthTile(
                             icon: Icons.code_rounded,
                             label: 'GitHub',
-                            onTap: _submit,
+                            onTap: () => _showOAuthMessage('GitHub'),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -139,7 +279,7 @@ class _SignupScreenState extends State<SignupScreen> {
                           child: CairnOAuthTile(
                             icon: Icons.mail_outline_rounded,
                             label: 'Google',
-                            onTap: _submit,
+                            onTap: () => _showOAuthMessage('Google'),
                           ),
                         ),
                       ],
@@ -156,8 +296,14 @@ class _SignupScreenState extends State<SignupScreen> {
                             ),
                           ),
                           GestureDetector(
-                            onTap: () => Navigator.of(context)
-                                .pushReplacementNamed(CairnRoutes.signin),
+                            onTap: _isLoading
+                                ? null
+                                : () {
+                                    Navigator.of(context)
+                                        .pushReplacementNamed(
+                                      CairnRoutes.signin,
+                                    );
+                                  },
                             child: Text(
                               'Sign in',
                               style: CairnTypography.subtitle(
