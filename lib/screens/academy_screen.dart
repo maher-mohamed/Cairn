@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../models/user_skill.dart';
 import '../navigation/cairn_routes.dart';
 import '../state/cairn_app_state.dart';
 import '../theme/cairn_colors.dart';
