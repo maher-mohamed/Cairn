@@ -24,13 +24,14 @@ class TeamDetailScreen extends StatefulWidget {
 }
 
 class _TeamDetailScreenState extends State<TeamDetailScreen> {
-  final _repository = TeamRepository();
+  TeamRepository? _repository;
+  TeamRepository get _teamRepository => _repository ??= TeamRepository();
   bool _isRequesting = false;
 
   Future<void> _requestToJoin(String teamId) async {
     setState(() => _isRequesting = true);
     try {
-      await _repository.requestToJoin(teamId);
+      await _teamRepository.requestToJoin(teamId);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -74,7 +75,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
     }
 
     return StreamBuilder<TeamRecord?>(
-      stream: _repository.watchTeam(initialTeam.id),
+      stream: _teamRepository.watchTeam(initialTeam.id),
       builder: (context, teamSnapshot) {
         if (teamSnapshot.hasError) {
           return _buildMessage(
@@ -98,7 +99,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
         }
 
         return StreamBuilder<List<TeamMemberRecord>>(
-          stream: _repository.watchMembers(team.id),
+          stream: _teamRepository.watchMembers(team.id),
           builder: (context, memberSnapshot) {
             final members = memberSnapshot.data ?? const <TeamMemberRecord>[];
             final uid = FirebaseAuth.instance.currentUser?.uid;
@@ -108,7 +109,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
             return StreamBuilder<TeamJoinRequestRecord?>(
               stream: isMember || isCreator
                   ? const Stream<TeamJoinRequestRecord?>.empty()
-                  : _repository.watchMyRequest(team.id),
+                  : _teamRepository.watchMyRequest(team.id),
               builder: (context, requestSnapshot) {
                 final request = requestSnapshot.data;
                 final hasPendingRequest = request?.status == 'pending';
