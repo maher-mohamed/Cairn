@@ -184,6 +184,9 @@ class SettingsScreen extends StatelessWidget {
                                 await FirebaseAuth.instance.signOut();
                                 if (!context.mounted) return;
 
+                                CairnStateScope.read(context)
+                                    .resetForSignedOut();
+
                                 Navigator.of(context).pushNamedAndRemoveUntil(
                                   CairnRoutes.signedOut,
                                   (r) => false,
