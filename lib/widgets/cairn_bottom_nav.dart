@@ -106,10 +106,12 @@ class CairnBottomNav extends StatelessWidget {
                         )
                       : null,
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
                     AnimatedScale(
                       scale: active ? 1.04 : 1,
                       duration: const Duration(milliseconds: 260),
@@ -143,7 +145,8 @@ class CairnBottomNav extends StatelessWidget {
                             )
                           : const SizedBox(width: 0, height: 0),
                     ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
