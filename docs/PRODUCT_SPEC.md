@@ -118,6 +118,30 @@ Once the project starts, the deadline is fixed. Missing it affects the project e
 
 Technical quality, collaboration, and delivery discipline must be reported as distinct dimensions. Do not collapse them into one opaque score.
 
+### Individual accountability and fairness policy
+
+Cairn evaluates team outcomes and individual contribution as separate records. A missed deadline, incomplete deliverable, or failed project must never automatically penalize every member equally.
+
+For each member, the evaluator must consider:
+- Responsibilities and task ownership agreed before or during execution, including documented changes and reassignment.
+- Work actually delivered, quality, acceptance criteria, and evidence attributable to that member.
+- Whether assigned work was completed on time and whether it unblocked or blocked dependent work.
+- Communication, collaboration, review/help given to others, and documented handoffs.
+- Reasonable opportunity to contribute, including when a task was assigned, access/dependency blockers, scope changes, and time available.
+- Whether a delay or failure was within that member's control.
+
+Fairness rules:
+1. Team outcome metrics (overall quality, scope coverage, and delivery result) are stored separately from each member's contribution assessment.
+2. A member who completed their agreed work should not lose contribution credit because another member failed, or because the team missed the overall deadline for reasons outside their control.
+3. A member who neglects their own agreed responsibilities may receive a lower individual delivery/reliability assessment, supported by task history and other evidence. This must not lower teammates' individual assessments.
+4. Shared tasks require explicit contribution evidence; do not divide credit equally by default.
+5. Reassignments, blocked work, unavailable dependencies, late scope changes, and approved deadline changes must be recorded and considered before attributing a failure.
+6. No single missed task or one failed project automatically reduces a person's verified technical skill level. Skill changes require sufficient repeated/strong evidence against the relevant skill rubric.
+7. Each person can inspect their own assessment, evidence, rationale, confidence, and rubric version, and request reassessment or appeal.
+8. Individual assessment details are private to the assessed member and authorized review roles; teammates receive team-level results and only the contribution information needed for collaboration.
+
+Do not use raw commit count, lines of code, online time, or task count as standalone contribution scores. Evidence quality, role context, and responsibility matter.
+
 ## 7. Workspace and collaboration
 
 The active workspace includes:
@@ -130,6 +154,16 @@ The active workspace includes:
 The team assistant is called **@Cairn**. It responds only when explicitly mentioned. It can explain the brief, clarify acceptance criteria, help the team reason through blockers, and suggest next steps. It should teach and guide rather than complete the project for the team. Its project context must be scoped to that team's brief and workspace.
 
 ## 8. Evidence-based evaluation
+
+Evaluation is deliberately split into two independent layers:
+
+### Team assessment
+Measures the delivered project as a whole: brief coverage, product/technical quality, reliability/testing, and team-level delivery outcome.
+
+### Individual assessment
+Measures each member's attributable contribution: owned work, quality, reliability, collaboration, communication, reviews, handoffs, and responsibility for delays or blockers. It is not a copy of the team score and is not an equal split of team success/failure.
+
+The fairness policy in Section 6 is mandatory for all evaluators and score aggregation.
 
 Every project receives:
 - A team-level project evaluation.
