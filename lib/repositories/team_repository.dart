@@ -43,6 +43,31 @@ class TeamRepository {
         );
   }
 
+  /// Teams where the signed-in user has an active membership, including teams
+  /// created by the user. The membership index is queried by UID so a user can
+  /// participate in several teams without a single-team profile field.
+  Stream<List<TeamRecord>> watchMyTeams() {
+    final uid = _currentUser.uid;
+    return _firestore
+        .collectionGroup('members')
+        .where('uid', isEqualTo: uid)
+        .snapshots()
+        .asyncMap((snapshot) async {
+          final teamRefs = snapshot.docs
+              .where((member) => member.data()['memberStatus'] == 'active')
+              .map((member) => member.reference.parent.parent)
+              .whereType<DocumentReference<Map<String, dynamic>>>()
+              .toSet();
+          final teamSnapshots = await Future.wait(
+            teamRefs.map((reference) => reference.get()),
+          );
+          return teamSnapshots
+              .where((team) => team.exists)
+              .map(TeamRecord.fromDocument)
+              .toList(growable: false);
+        });
+  }
+
   Stream<TeamRecord?> watchTeam(String teamId) {
     return _teams.doc(teamId).snapshots().map(
           (document) =>
