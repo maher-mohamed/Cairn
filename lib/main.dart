@@ -101,11 +101,6 @@ class _CairnAppState extends State<CairnApp> {
         title: 'Cairn',
         debugShowCheckedModeBanner: false,
         theme: CairnTheme.darkTheme,
-        // Bridge Material widgets still provided by Flutter SDK dependencies
-        // with the standalone material_ui widget tree.
-        builder: (context, child) => MaterialUiCompatibilityBridge(
-          child: child ?? const SizedBox.shrink(),
-        ),
         initialRoute: widget.initialRoute,
         onGenerateRoute: _onGenerateRoute,
       ),
