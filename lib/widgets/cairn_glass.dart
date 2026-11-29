@@ -16,35 +16,19 @@ class CairnAmbientBackground extends StatelessWidget {
         children: [
           const ColoredBox(color: CairnColors.background),
           Positioned(
-            top: -170,
-            right: -120,
+            top: -210,
+            right: -180,
             child: _GlowOrb(
-              size: 370,
-              color: CairnColors.primary.withValues(alpha: 0.14),
+              size: 430,
+              color: CairnColors.primary.withValues(alpha: 0.075),
             ),
           ),
           Positioned(
-            top: 280,
+            bottom: -260,
             left: -220,
             child: _GlowOrb(
-              size: 340,
-              color: CairnColors.avatarBlue.withValues(alpha: 0.15),
-            ),
-          ),
-          Positioned(
-            bottom: -230,
-            right: -110,
-            child: _GlowOrb(
-              size: 380,
-              color: CairnColors.primary.withValues(alpha: 0.085),
-            ),
-          ),
-          Positioned(
-            bottom: 120,
-            left: -190,
-            child: _GlowOrb(
-              size: 270,
-              color: CairnColors.avatarPurple.withValues(alpha: 0.075),
+              size: 440,
+              color: CairnColors.avatarBlue.withValues(alpha: 0.075),
             ),
           ),
           child,
@@ -60,7 +44,7 @@ class _GlowOrb extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IgnorePointer(
         child: ImageFiltered(
-          imageFilter: ImageFilter.blur(sigmaX: 48, sigmaY: 48),
+          imageFilter: ImageFilter.blur(sigmaX: 64, sigmaY: 64),
           child: Container(
             width: size,
             height: size,
@@ -75,8 +59,7 @@ class _GlowOrb extends StatelessWidget {
       );
 }
 
-/// Shared multi-layer glass surface used throughout Cairn.
-/// Dark frosted-glass surface with a quiet, tactile bevel.
+/// Selective frosted surface. Most content cards should remain crisp and opaque.
 class CairnGlassPanel extends StatelessWidget {
   const CairnGlassPanel({
     super.key,
@@ -97,41 +80,28 @@ class CairnGlassPanel extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
         child: Container(
           padding: padding,
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                base.withValues(alpha: 0.76),
-                CairnColors.surface.withValues(alpha: 0.64),
-                CairnColors.background.withValues(alpha: 0.78),
-              ],
-            ),
+            color: base.withValues(alpha: 0.88),
             borderRadius: BorderRadius.circular(radius),
             border: Border.all(
-              color: CairnColors.textPrimary.withValues(alpha: 0.14),
+              color: Colors.white.withValues(alpha: 0.09),
               width: 1,
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.32),
+                color: Colors.black.withValues(alpha: 0.22),
                 blurRadius: 24,
-                spreadRadius: -8,
+                spreadRadius: -10,
                 offset: const Offset(0, 12),
               ),
               BoxShadow(
-                color: CairnColors.primary.withValues(alpha: 0.045),
-                blurRadius: 22,
+                color: CairnColors.primary.withValues(alpha: 0.025),
+                blurRadius: 18,
                 spreadRadius: -10,
-                offset: const Offset(0, 3),
-              ),
-              BoxShadow(
-                color: CairnColors.textPrimary.withValues(alpha: 0.045),
-                blurRadius: 1,
-                offset: const Offset(0, -1),
+                offset: const Offset(0, 2),
               ),
             ],
           ),
@@ -148,7 +118,7 @@ class CairnReveal extends StatefulWidget {
     required this.child,
     this.delay = Duration.zero,
     this.duration = CairnMotion.reveal,
-    this.offset = 18,
+    this.offset = 14,
   });
 
   final Widget child;
@@ -178,7 +148,7 @@ class _CairnRevealState extends State<CairnReveal>
     curve: Curves.easeOutQuart,
   ));
   late final Animation<double> _scale = Tween<double>(
-    begin: 0.965,
+    begin: 0.985,
     end: 1,
   ).animate(CurvedAnimation(
     parent: _controller,
