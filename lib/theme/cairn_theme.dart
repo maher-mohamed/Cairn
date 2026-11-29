@@ -32,7 +32,7 @@ abstract final class CairnTheme {
         titleTextStyle: CairnTypography.title(),
       ),
       cardTheme: CardThemeData(
-        color: CairnColors.surfaceElevated.withValues(alpha: 0.68),
+        color: CairnColors.surfaceElevated,
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
