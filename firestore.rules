@@ -23,6 +23,13 @@ service cloud.firestore {
         get(teamPath(teamId)).data.creatorId == request.auth.uid;
     }
 
+    // Required for collection-group queries used by the signed-in user's
+    // My Teams view. Member documents are already readable to authenticated
+    // users through the team-scoped rule below.
+    match /{path=**}/members/{memberUid} {
+      allow read: if signedIn();
+    }
+
     match /users/{uid} {
       allow read, create, update: if signedIn() && request.auth.uid == uid;
       allow delete: if false;
