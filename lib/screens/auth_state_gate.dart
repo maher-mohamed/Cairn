@@ -26,6 +26,8 @@ class _AuthStateGateState extends State<AuthStateGate> {
   StreamSubscription<User?>? _subscription;
   User? _user;
   bool _isChecking = true;
+  String? _activeUid;
+  int _authEventGeneration = 0;
   late final bool _firebaseAvailable = Firebase.apps.isNotEmpty;
 
   @override
@@ -52,7 +54,13 @@ class _AuthStateGateState extends State<AuthStateGate> {
   Future<void> _handleAuthState(User? user) async {
     if (!mounted) return;
 
+    final eventGeneration = ++_authEventGeneration;
+    final appState = CairnStateScope.read(context);
+
     if (user == null) {
+      _activeUid = null;
+      appState.resetForSignedOut();
+      if (!mounted || eventGeneration != _authEventGeneration) return;
       setState(() {
         _user = null;
         _isChecking = false;
@@ -60,12 +68,21 @@ class _AuthStateGateState extends State<AuthStateGate> {
       return;
     }
 
+    if (_activeUid != user.uid) {
+      appState.resetForSignedOut();
+      _activeUid = user.uid;
+    }
+
     await FirebaseProfileService.loadInto(
-      CairnStateScope.read(context),
+      appState,
       user,
+      isCurrent: () =>
+          mounted &&
+          eventGeneration == _authEventGeneration &&
+          FirebaseAuth.instance.currentUser?.uid == user.uid,
     );
 
-    if (!mounted) return;
+    if (!mounted || eventGeneration != _authEventGeneration) return;
     setState(() {
       _user = user;
       _isChecking = false;
@@ -74,6 +91,7 @@ class _AuthStateGateState extends State<AuthStateGate> {
 
   @override
   void dispose() {
+    _authEventGeneration++;
     _subscription?.cancel();
     super.dispose();
   }
