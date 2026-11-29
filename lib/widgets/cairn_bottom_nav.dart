@@ -60,68 +60,45 @@ class CairnBottomNav extends StatelessWidget {
                               left: 0,
                               right: 0,
                               bottom: 0,
-                              child: CustomPaint(
-                                painter: _NavBarShadowPainter(
-                                  centerX: animatedCenter,
-                                ),
-                                foregroundPainter: _NavBarBorderPainter(
-                                  centerX: animatedCenter,
-                                ),
-                                child: ClipPath(
-                                  clipper: _NavBarClipper(
-                                    centerX: animatedCenter,
-                                  ),
-                                  child: BackdropFilter(
-                                    filter: ImageFilter.blur(
-                                      sigmaX: 24,
-                                      sigmaY: 24,
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(30),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(alpha: 0.30),
+                                      blurRadius: 24,
+                                      spreadRadius: -8,
+                                      offset: const Offset(0, 10),
                                     ),
+                                    BoxShadow(
+                                      color: CairnColors.primary.withValues(alpha: 0.08),
+                                      blurRadius: 18,
+                                      spreadRadius: -5,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(30),
+                                  child: BackdropFilter(
+                                    filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
                                     child: Container(
                                       height: CairnSpacing.bottomNavHeight,
-                                      padding: const EdgeInsets.fromLTRB(
-                                        7,
-                                        5,
-                                        7,
-                                        3,
-                                      ),
+                                      padding: const EdgeInsets.fromLTRB(7, 5, 7, 3),
                                       decoration: BoxDecoration(
                                         gradient: LinearGradient(
                                           begin: Alignment.topLeft,
                                           end: Alignment.bottomRight,
                                           colors: [
-                                            CairnColors.surfaceElevated
-                                                .withValues(alpha: 0.94),
-                                            CairnColors.surface
-                                                .withValues(alpha: 0.90),
-                                            CairnColors.background
-                                                .withValues(alpha: 0.95),
+                                            CairnColors.surfaceElevated.withValues(alpha: 0.94),
+                                            CairnColors.surface.withValues(alpha: 0.90),
+                                            CairnColors.background.withValues(alpha: 0.95),
                                           ],
                                         ),
-                                        borderRadius:
-                                        BorderRadius.circular(
-                                          CairnSpacing.bottomNavHeight / 2,
-                                        ),
                                         border: Border.all(
-                                          color: CairnColors.textPrimary
-                                              .withValues(alpha: 0.15),
+                                          color: CairnColors.textPrimary.withValues(alpha: 0.14),
                                           width: 1,
                                         ),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Colors.black.withValues(
-                                              alpha: 0.42,
-                                            ),
-                                            blurRadius: 24,
-                                            spreadRadius: -8,
-                                            offset: const Offset(0, 11),
-                                          ),
-                                          BoxShadow(
-                                            color: CairnColors.textPrimary
-                                                .withValues(alpha: 0.055),
-                                            blurRadius: 1,
-                                            offset: const Offset(0, -1),
-                                          ),
-                                        ],
                                       ),
                                       child: Row(
                                         children: [
@@ -184,15 +161,15 @@ class CairnBottomNav extends StatelessWidget {
                                             ),
                                           ),
                                         ],
-                                      ),
+                                      )
                                     ),
                                   ),
                                 ),
                               ),
                             ),
                             Positioned(
-                              left: animatedCenter - 32,
-                              top: -16,
+                              left: animatedCenter - 27,
+                              top: -10,
                               child: _FloatingNavAction(
                                 tab: currentTab,
                                 onTap: () => onSelectTab(currentTab),
@@ -211,143 +188,6 @@ class CairnBottomNav extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Builds one continuous capsule with a wide, sloping cradle
-/// for the active circular button.
-class _NavBarPath {
-  static Path build(Size size, double centerX) {
-    const corner = 26.0;
-    const halfWidth = 68.0;
-    const depth = 38.0;
-
-    final left = (centerX - halfWidth)
-        .clamp(corner, size.width - corner)
-        .toDouble();
-
-    final right = (centerX + halfWidth)
-        .clamp(corner, size.width - corner)
-        .toDouble();
-
-    final leftSpan = (centerX - left).clamp(0.0, halfWidth).toDouble();
-    final rightSpan = (right - centerX).clamp(0.0, halfWidth).toDouble();
-
-    return Path()
-      ..moveTo(corner, 0)
-      ..lineTo(left, 0)
-      ..cubicTo(
-        centerX - leftSpan * 0.72,
-        0,
-        centerX - leftSpan * 0.62,
-        depth,
-        centerX,
-        depth,
-      )
-      ..cubicTo(
-        centerX + rightSpan * 0.62,
-        depth,
-        centerX + rightSpan * 0.72,
-        0,
-        right,
-        0,
-      )
-      ..lineTo(size.width - corner, 0)
-      ..quadraticBezierTo(
-        size.width,
-        0,
-        size.width,
-        corner,
-      )
-      ..lineTo(size.width, size.height - corner)
-      ..quadraticBezierTo(
-        size.width,
-        size.height,
-        size.width - corner,
-        size.height,
-      )
-      ..lineTo(corner, size.height)
-      ..quadraticBezierTo(
-        0,
-        size.height,
-        0,
-        size.height - corner,
-      )
-      ..lineTo(0, corner)
-      ..quadraticBezierTo(0, 0, corner, 0)
-      ..close();
-  }
-}
-
-class _NavBarClipper extends CustomClipper<Path> {
-  const _NavBarClipper({required this.centerX});
-
-  final double centerX;
-
-  @override
-  Path getClip(Size size) => _NavBarPath.build(size, centerX);
-
-  @override
-  bool shouldReclip(covariant _NavBarClipper oldClipper) =>
-      oldClipper.centerX != centerX;
-}
-
-class _NavBarShadowPainter extends CustomPainter {
-  const _NavBarShadowPainter({required this.centerX});
-
-  final double centerX;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final path = _NavBarPath.build(size, centerX);
-
-    canvas.drawShadow(
-      path,
-      Colors.black.withValues(alpha: 0.34),
-      18,
-      true,
-    );
-
-    canvas.drawShadow(
-      path,
-      CairnColors.primary.withValues(alpha: 0.10),
-      8,
-      false,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _NavBarShadowPainter oldDelegate) =>
-      oldDelegate.centerX != centerX;
-}
-
-class _NavBarBorderPainter extends CustomPainter {
-  const _NavBarBorderPainter({required this.centerX});
-
-  final double centerX;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final path = _NavBarPath.build(size, centerX);
-
-    final border = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.15
-      ..shader = LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [
-          CairnColors.textPrimary.withValues(alpha: 0.28),
-          CairnColors.textPrimary.withValues(alpha: 0.08),
-          CairnColors.textPrimary.withValues(alpha: 0.18),
-        ],
-      ).createShader(Offset.zero & size);
-
-    canvas.drawPath(path, border);
-  }
-
-  @override
-  bool shouldRepaint(covariant _NavBarBorderPainter oldDelegate) =>
-      oldDelegate.centerX != centerX;
 }
 
 class _NavItem extends StatelessWidget {
@@ -453,8 +293,8 @@ class _FloatingNavAction extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          width: 64,
-          height: 64,
+          width: 54,
+          height: 54,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             gradient: const LinearGradient(
@@ -515,7 +355,7 @@ class _FloatingNavAction extends StatelessWidget {
               ),
               Icon(
                 _icon,
-                size: 28,
+                size: 24,
                 color: CairnColors.textPrimary,
               ),
             ],
