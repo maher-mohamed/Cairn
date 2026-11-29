@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/cairn_colors.dart';
+import '../theme/cairn_motion.dart';
 import '../widgets/cairn_bottom_nav.dart';
 import '../widgets/cairn_glass.dart';
 import 'home_screen.dart';
@@ -44,20 +45,33 @@ class _CairnShellScreenState extends State<CairnShellScreen> {
       backgroundColor: CairnColors.background,
       body: CairnAmbientBackground(
         child: SafeArea(
+          top: false,
           bottom: false,
           child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 340),
-            reverseDuration: const Duration(milliseconds: 240),
+            duration: CairnMotion.page,
+            reverseDuration: CairnMotion.control,
             switchInCurve: Curves.easeOutCubic,
             switchOutCurve: Curves.easeInCubic,
             transitionBuilder: (child, animation) {
+              final eased = CurvedAnimation(
+                parent: animation,
+                curve: Curves.easeOutCubic,
+                reverseCurve: Curves.easeInCubic,
+              );
               final slide = Tween<Offset>(
-                begin: const Offset(0, 0.025),
+                begin: const Offset(0, 0.035),
                 end: Offset.zero,
-              ).animate(animation);
+              ).animate(eased);
+              final scale = Tween<double>(
+                begin: 0.985,
+                end: 1,
+              ).animate(eased);
               return FadeTransition(
-                opacity: animation,
-                child: SlideTransition(position: slide, child: child),
+                opacity: eased,
+                child: SlideTransition(
+                  position: slide,
+                  child: ScaleTransition(scale: scale, child: child),
+                ),
               );
             },
             child: KeyedSubtree(
