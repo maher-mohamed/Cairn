@@ -8,7 +8,7 @@ import 'cairn_glass.dart';
 
 enum CairnTab { home, teams, project, learn, profile }
 
-/// A full-size floating glass navigation sized for everyday phone use.
+/// Floating, sculpted glass navigation for the main Cairn experience.
 class CairnBottomNav extends StatelessWidget {
   const CairnBottomNav({
     super.key,
@@ -32,14 +32,14 @@ class CairnBottomNav extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(13, 0, 13, 8),
+        padding: const EdgeInsets.fromLTRB(13, 0, 13, 0),
         child: SizedBox(
           height: CairnSpacing.bottomNavSlotHeight,
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 560),
               child: CairnGlassPanel(
-                padding: const EdgeInsets.all(4),
+                padding: const EdgeInsets.all(3),
                 radius: CairnRadius.floatingBar,
                 child: SizedBox(
                   height: CairnSpacing.bottomNavHeight,
@@ -58,62 +58,127 @@ class CairnBottomNav extends StatelessWidget {
                               borderRadius: BorderRadius.circular(19),
                               child: AnimatedContainer(
                                 duration: CairnMotion.control,
-                                curve: Curves.easeOutCubic,
+                                curve: Curves.easeOutQuart,
                                 margin: const EdgeInsets.symmetric(
                                   horizontal: 2,
                                   vertical: 1,
                                 ),
                                 decoration: BoxDecoration(
+                                  gradient: active
+                                      ? LinearGradient(
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                          colors: [
+                                            CairnColors.primary
+                                                .withValues(alpha: 0.25),
+                                            CairnColors.primary
+                                                .withValues(alpha: 0.10),
+                                            CairnColors.surfaceElevated
+                                                .withValues(alpha: 0.18),
+                                          ],
+                                        )
+                                      : null,
                                   color: active
-                                      ? CairnColors.primary
-                                          .withValues(alpha: 0.14)
+                                      ? null
                                       : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(19),
+                                  borderRadius: BorderRadius.circular(17),
                                   border: active
                                       ? Border.all(
                                           color: CairnColors.primary
-                                              .withValues(alpha: 0.22),
-                                          width: 0.9,
+                                              .withValues(alpha: 0.34),
+                                          width: 1,
                                         )
-                                      : null,
+                                      : Border.all(
+                                          color: Colors.transparent,
+                                          width: 1,
+                                        ),
                                   boxShadow: active
                                       ? [
                                           BoxShadow(
                                             color: CairnColors.primary
-                                                .withValues(alpha: 0.09),
-                                            blurRadius: 16,
-                                            spreadRadius: -6,
+                                                .withValues(alpha: 0.20),
+                                            blurRadius: 20,
+                                            spreadRadius: -7,
+                                            offset: const Offset(0, 5),
+                                          ),
+                                          BoxShadow(
+                                            color: CairnColors.textPrimary
+                                                .withValues(alpha: 0.08),
+                                            blurRadius: 1,
+                                            offset: const Offset(0, -1),
                                           ),
                                         ]
                                       : const [],
                                 ),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  mainAxisSize: MainAxisSize.min,
+                                child: Stack(
+                                  alignment: Alignment.center,
                                   children: [
-                                    AnimatedScale(
-                                      scale: active ? 1.12 : 1,
-                                      duration: CairnMotion.control,
-                                      curve: Curves.easeOutBack,
-                                      child: Icon(
-                                        item.icon,
-                                        size: 22,
-                                        color: active
-                                            ? CairnColors.primary
-                                            : CairnColors.textSecondary,
+                                    if (active)
+                                      Positioned(
+                                        top: 0,
+                                        left: 9,
+                                        right: 9,
+                                        child: IgnorePointer(
+                                          child: Container(
+                                            height: 1.5,
+                                            decoration: BoxDecoration(
+                                              gradient: LinearGradient(
+                                                colors: [
+                                                  Colors.transparent,
+                                                  CairnColors.textPrimary
+                                                      .withValues(alpha: 0.55),
+                                                  CairnColors.primary
+                                                      .withValues(alpha: 0.42),
+                                                  Colors.transparent,
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ),
                                       ),
-                                    ),
-                                    const SizedBox(height: 3),
-                                    AnimatedDefaultTextStyle(
-                                      duration: CairnMotion.fast,
-                                      style: CairnTypography.navLabel(
-                                        active: active,
-                                      ).copyWith(fontSize: 11.5, height: 1.1),
-                                      child: Text(
-                                        item.label,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
+                                    Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        AnimatedContainer(
+                                          duration: CairnMotion.control,
+                                          curve: Curves.easeOutBack,
+                                          transform: Matrix4.translationValues(
+                                            0,
+                                            active ? -1.5 : 0,
+                                            0,
+                                          ),
+                                          child: AnimatedScale(
+                                            scale: active ? 1.16 : 1,
+                                            duration: CairnMotion.control,
+                                            curve: Curves.easeOutBack,
+                                            child: Icon(
+                                              item.icon,
+                                              size: 21,
+                                              color: active
+                                                  ? CairnColors.primary
+                                                  : CairnColors.textSecondary,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 3),
+                                        AnimatedDefaultTextStyle(
+                                          duration: CairnMotion.control,
+                                          curve: Curves.easeOutQuart,
+                                          style: CairnTypography.navLabel(
+                                            active: active,
+                                          ).copyWith(
+                                            fontSize: 11,
+                                            height: 1.1,
+                                          ),
+                                          child: Text(
+                                            item.label,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ),
