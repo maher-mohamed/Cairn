@@ -80,6 +80,10 @@ Project is a contextual workspace, not a collection of unrelated global screens.
 - Chat and assistant context are restricted to the selected project and its team.
 - A submission checklist is not itself proof of completed work.
 - Evaluation is hidden or shown as pending until a trusted evaluation exists. No fabricated score or contribution percentage is displayed.
+- Evaluation has a team result and a separate private result for each member. A member can inspect their own contribution, evidence, rationale, and appeal path; they cannot inspect another member's private score.
+- Team-level failure or a missed deadline must not be copied as a penalty to every member. Individual attribution must account for assigned responsibilities, reassignments, blockers, and actual evidence.
+- A member who neglected their own agreed work may receive an individual delivery/reliability penalty; teammates who fulfilled their responsibilities are protected from that penalty.
+- One missed task does not automatically lower verified technical skill levels.
 
 ## 5. Growth and Profile
 
