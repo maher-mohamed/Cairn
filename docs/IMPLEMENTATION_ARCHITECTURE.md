@@ -164,6 +164,11 @@ Until these services are deployed and secured, the corresponding UI must show a 
 - Only project members can read project-private tasks, chat, submissions, and evaluation details.
 - @Cairn is invoked only when the message explicitly mentions it.
 - A project-level result never implies equal individual contribution.
+- Team assessment and every individual assessment are separate records with separate evidence and access controls.
+- An individual failure or reliability penalty is scoped only to that member; it must never change another member's assessment.
+- Individual attribution must account for agreed task ownership, reassignment history, blockers, dependencies, and opportunity to contribute.
+- Verified technical skill changes require sufficient evidence against a skill-specific rubric; one missed task or one failed project is insufficient.
+- Individual assessment documents are private to their subject and authorized review roles; team members can see team results and their own assessment only.
 - Self-reported skill values never write verified levels.
 - Inactivity alone never lowers a verified skill.
 - Evaluation/skill changes require traceable evidence, rubric version, rationale, and confidence.
