@@ -24,7 +24,8 @@ class CreateTeamScreen extends StatefulWidget {
 
 class _CreateTeamScreenState extends State<CreateTeamScreen> {
   final _nameCtrl = TextEditingController();
-  final _teamRepository = TeamRepository();
+  TeamRepository? _repository;
+  TeamRepository get _teamRepository => _repository ??= TeamRepository();
   int _teamSize = 4;
   bool _isCreating = false;
 
