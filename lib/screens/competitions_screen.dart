@@ -31,7 +31,7 @@ class CompetitionsScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: CairnColors.background,
-      body: SafeArea(
+      body: SafeArea(top: false,
         bottom: false,
         child: Column(
           children: [
