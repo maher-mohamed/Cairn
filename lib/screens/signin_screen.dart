@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import '../navigation/cairn_routes.dart';
 import '../state/cairn_app_state.dart';
@@ -18,8 +19,10 @@ class SigninScreen extends StatefulWidget {
 }
 
 class _SigninScreenState extends State<SigninScreen> {
-  final _emailCtrl = TextEditingController(text: 'youssef@example.com');
-  final _passwordCtrl = TextEditingController(text: 'cairn2026demo');
+  final _emailCtrl = TextEditingController();
+  final _passwordCtrl = TextEditingController();
+  bool _isLoading = false;
+  bool _isResettingPassword = false;
 
   @override
   void dispose() {
@@ -28,12 +31,123 @@ class _SigninScreenState extends State<SigninScreen> {
     super.dispose();
   }
 
-  void _signIn() {
-    CairnStateScope.read(context).updateProfile(email: _emailCtrl.text);
-    Navigator.of(context).pushNamedAndRemoveUntil(
-      CairnRoutes.shell,
-      (route) => false,
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
     );
+  }
+
+  Future<void> _signIn() async {
+    if (_isLoading) return;
+
+    final email = _emailCtrl.text.trim();
+    final password = _passwordCtrl.text;
+
+    if (email.isEmpty || password.isEmpty) {
+      _showMessage('Please enter your email and password.');
+      return;
+    }
+
+    setState(() => _isLoading = true);
+
+    try {
+      final credential = await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+
+      if (!mounted) return;
+
+      final user = credential.user;
+      CairnStateScope.read(context).updateProfile(
+        name: user?.displayName,
+        email: user?.email,
+      );
+
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        CairnRoutes.shell,
+        (route) => false,
+      );
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+
+      String message;
+      switch (e.code) {
+        case 'invalid-email':
+          message = 'Please enter a valid email address.';
+          break;
+        case 'user-not-found':
+        case 'wrong-password':
+        case 'invalid-credential':
+          message = 'Incorrect email or password.';
+          break;
+        case 'user-disabled':
+          message = 'This account has been disabled.';
+          break;
+        case 'too-many-requests':
+          message = 'Too many attempts. Please try again later.';
+          break;
+        case 'network-request-failed':
+          message = 'Network error. Please check your connection.';
+          break;
+        case 'operation-not-allowed':
+          message = 'Email sign-in is not enabled.';
+          break;
+        default:
+          message = e.message ?? 'Unable to sign in. Please try again.';
+      }
+
+      _showMessage(message);
+    } catch (_) {
+      if (!mounted) return;
+      _showMessage('Something went wrong. Please try again.');
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
+  }
+
+  Future<void> _resetPassword() async {
+    if (_isResettingPassword) return;
+
+    final email = _emailCtrl.text.trim();
+    if (email.isEmpty) {
+      _showMessage('Enter your email address first.');
+      return;
+    }
+
+    setState(() => _isResettingPassword = true);
+
+    try {
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+      if (!mounted) return;
+
+      _showMessage(
+        'If an account exists, a password reset email will be sent.',
+      );
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+
+      final message = switch (e.code) {
+        'invalid-email' => 'Please enter a valid email address.',
+        'network-request-failed' =>
+          'Network error. Please check your connection.',
+        _ => 'Unable to send reset email. Please try again.',
+      };
+      _showMessage(message);
+    } catch (_) {
+      if (!mounted) return;
+      _showMessage('Something went wrong. Please try again.');
+    } finally {
+      if (mounted) {
+        setState(() => _isResettingPassword = false);
+      }
+    }
+  }
+
+  void _showOAuthMessage(String provider) {
+    _showMessage('$provider sign-in is not configured yet.');
   }
 
   @override
@@ -84,17 +198,11 @@ class _SigninScreenState extends State<SigninScreen> {
                     Align(
                       alignment: Alignment.centerRight,
                       child: GestureDetector(
-                        onTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'Password reset link sent to ${_emailCtrl.text}',
-                              ),
-                            ),
-                          );
-                        },
+                        onTap: _isResettingPassword ? null : _resetPassword,
                         child: Text(
-                          'Forgot password?',
+                          _isResettingPassword
+                              ? 'Sending reset email...'
+                              : 'Forgot password?',
                           style: CairnTypography.subtitle(
                             color: CairnColors.primary,
                           ).copyWith(fontSize: 14.5),
@@ -103,8 +211,8 @@ class _SigninScreenState extends State<SigninScreen> {
                     ),
                     const SizedBox(height: 18),
                     CairnPrimaryButton(
-                      label: 'Sign in',
-                      onPressed: _signIn,
+                      label: _isLoading ? 'Signing in...' : 'Sign in',
+                      onPressed: _isLoading ? null : _signIn,
                     ),
                     const SizedBox(height: 22),
                     Row(
@@ -133,7 +241,7 @@ class _SigninScreenState extends State<SigninScreen> {
                           child: CairnOAuthTile(
                             icon: Icons.code_rounded,
                             label: 'GitHub',
-                            onTap: _signIn,
+                            onTap: () => _showOAuthMessage('GitHub'),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -141,7 +249,7 @@ class _SigninScreenState extends State<SigninScreen> {
                           child: CairnOAuthTile(
                             icon: Icons.mail_outline_rounded,
                             label: 'Google',
-                            onTap: _signIn,
+                            onTap: () => _showOAuthMessage('Google'),
                           ),
                         ),
                       ],
