@@ -43,6 +43,9 @@ class _AuthStateGateState extends State<AuthStateGate> {
       _handleAuthState,
       onError: (_) {
         if (!mounted) return;
+        _authEventGeneration++;
+        _activeUid = null;
+        CairnStateScope.read(context).resetForSignedOut();
         setState(() {
           _user = null;
           _isChecking = false;
