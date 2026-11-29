@@ -58,14 +58,25 @@ class CairnTopBar extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                CairnColors.surfaceElevated.withValues(alpha: 0.48),
-                CairnColors.background.withValues(alpha: 0.28),
-                CairnColors.background.withValues(alpha: 0.16),
+                CairnColors.surfaceElevated.withValues(alpha: 0.62),
+                CairnColors.surface.withValues(alpha: 0.34),
+                CairnColors.background.withValues(alpha: 0.20),
               ],
-              stops: const [0, 0.58, 1],
+              stops: const [0, 0.52, 1],
             ),
+            boxShadow: [
+              BoxShadow(
+                color: CairnColors.primary.withValues(alpha: 0.045),
+                blurRadius: 26,
+                spreadRadius: -14,
+                offset: const Offset(0, 10),
+              ),
+            ],
           ),
-          child: Row(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Row(
             children: [
               if (showBack && canPop) ...[
                 _BarAction(
@@ -106,6 +117,28 @@ class CairnTopBar extends StatelessWidget {
                   onTap: onBellTap,
                 ),
               ],
+            ],
+              ),
+              Positioned(
+                top: topInset,
+                left: 18,
+                right: 18,
+                child: IgnorePointer(
+                  child: Container(
+                    height: 1.2,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          Colors.transparent,
+                          CairnColors.textPrimary.withValues(alpha: 0.18),
+                          CairnColors.primary.withValues(alpha: 0.15),
+                          Colors.transparent,
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
         ),
