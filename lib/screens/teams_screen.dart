@@ -186,7 +186,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
                                           style: CairnTypography.title(),
                                         ),
                                       ),
-                                      const CairnBadge(
+                                      CairnBadge(
                                         label: team.isRecruiting ? 'Recruiting' : team.status,
                                         tone: team.isRecruiting
                                             ? CairnBadgeTone.emerald
