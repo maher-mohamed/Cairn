@@ -31,7 +31,7 @@ class AcademyScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: CairnColors.background,
       body: CairnAmbientBackground(
-        child: SafeArea(
+        child: SafeArea(top: false,
           bottom: false,
           child: Column(
             children: [
