@@ -32,7 +32,7 @@ abstract final class CairnTheme {
         titleTextStyle: CairnTypography.title(),
       ),
       cardTheme: CardThemeData(
-        color: CairnColors.surface,
+        color: CairnColors.surfaceElevated.withValues(alpha: 0.68),
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
@@ -53,7 +53,7 @@ abstract final class CairnTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: CairnColors.surface,
+        fillColor: CairnColors.surfaceElevated.withValues(alpha: 0.58),
         hintStyle: CairnTypography.bodyLarge(color: CairnColors.textMuted),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
@@ -61,18 +61,24 @@ abstract final class CairnTheme {
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(CairnRadius.input),
-          borderSide: const BorderSide(color: CairnColors.border, width: 1),
+          borderSide: BorderSide(
+            color: CairnColors.textPrimary.withValues(alpha: 0.13),
+            width: 1,
+          ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(CairnRadius.input),
-          borderSide: const BorderSide(
-            color: CairnColors.emeraldTintBorder,
-            width: 1.5,
+          borderSide: BorderSide(
+            color: CairnColors.primary.withValues(alpha: 0.82),
+            width: 1.6,
           ),
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(CairnRadius.input),
-          borderSide: const BorderSide(color: CairnColors.border, width: 1),
+          borderSide: BorderSide(
+            color: CairnColors.textPrimary.withValues(alpha: 0.13),
+            width: 1,
+          ),
         ),
       ),
       snackBarTheme: SnackBarThemeData(
