@@ -1,0 +1,149 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function teamPath(teamId) {
+      return /databases/$(database)/documents/teams/$(teamId);
+    }
+
+    function memberPath(teamId, memberUid) {
+      return /databases/$(database)/documents/teams/$(teamId)/members/$(memberUid);
+    }
+
+    function requestPath(teamId, applicantUid) {
+      return /databases/$(database)/documents/teams/$(teamId)/joinRequests/$(applicantUid);
+    }
+
+    function isTeamCreator(teamId) {
+      return signedIn() &&
+        get(teamPath(teamId)).data.creatorId == request.auth.uid;
+    }
+
+    match /users/{uid} {
+      allow read, create, update: if signedIn() && request.auth.uid == uid;
+      allow delete: if false;
+    }
+
+    match /teams/{teamId} {
+      allow read: if signedIn();
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'name', 'creatorId', 'status', 'maxMembers',
+          'memberCount', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 3
+        && request.resource.data.name.size() <= 48
+        && request.resource.data.creatorId == request.auth.uid
+        && request.resource.data.status == 'recruiting'
+        && request.resource.data.maxMembers is int
+        && request.resource.data.maxMembers >= 2
+        && request.resource.data.maxMembers <= 6
+        && request.resource.data.memberCount == 1
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      // Capacity can only move upward by one. A member creation rule below
+      // independently verifies the accepted request and the same increment.
+      allow update: if signedIn()
+        && resource.data.creatorId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['memberCount', 'updatedAt'])
+        && request.resource.data.memberCount == resource.data.memberCount + 1
+        && request.resource.data.memberCount <= resource.data.maxMembers
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if false;
+
+      match /members/{memberUid} {
+        allow read: if signedIn();
+
+        allow create: if signedIn()
+          && request.resource.data.uid == memberUid
+          && request.resource.data.memberStatus == 'active'
+          && request.resource.data.joinedAt == request.time
+          && (
+            (
+              memberUid == request.auth.uid
+              && request.resource.data.role == 'creator'
+              && getAfter(teamPath(teamId)).data.creatorId == request.auth.uid
+              && getAfter(teamPath(teamId)).data.memberCount == 1
+            )
+            ||
+            (
+              request.auth.uid == get(teamPath(teamId)).data.creatorId
+              && memberUid != request.auth.uid
+              && request.resource.data.role == 'member'
+              && get(teamPath(teamId)).data.status == 'recruiting'
+              && get(teamPath(teamId)).data.memberCount <
+                get(teamPath(teamId)).data.maxMembers
+              && getAfter(teamPath(teamId)).data.memberCount ==
+                get(teamPath(teamId)).data.memberCount + 1
+              && getAfter(requestPath(teamId, memberUid)).data.status == 'accepted'
+              && getAfter(requestPath(teamId, memberUid)).data.applicantId == memberUid
+            )
+          );
+
+        allow update, delete: if false;
+      }
+
+      match /joinRequests/{applicantUid} {
+        allow read: if signedIn()
+          && (
+            request.auth.uid == applicantUid
+            || isTeamCreator(teamId)
+          );
+
+        allow create: if signedIn()
+          && request.auth.uid == applicantUid
+          && request.resource.data.applicantId == applicantUid
+          && request.resource.data.status == 'pending'
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && get(teamPath(teamId)).data.status == 'recruiting'
+          && get(teamPath(teamId)).data.creatorId != request.auth.uid
+          && get(teamPath(teamId)).data.memberCount <
+            get(teamPath(teamId)).data.maxMembers
+          && !exists(memberPath(teamId, applicantUid));
+
+        allow update: if signedIn()
+          && resource.data.applicantId == applicantUid
+          && (
+            (
+              isTeamCreator(teamId)
+              && resource.data.status == 'pending'
+              && request.resource.data.status in ['accepted', 'declined']
+              && request.resource.data.applicantId == applicantUid
+              && request.resource.data.decisionBy == request.auth.uid
+              && request.resource.data.decisionAt == request.time
+              && request.resource.data.updatedAt == request.time
+            )
+            ||
+            (
+              request.auth.uid == applicantUid
+              && resource.data.status == 'pending'
+              && request.resource.data.status == 'withdrawn'
+              && request.resource.data.applicantId == applicantUid
+              && request.resource.data.updatedAt == request.time
+            )
+            ||
+            (
+              request.auth.uid == applicantUid
+              && resource.data.status in ['declined', 'withdrawn']
+              && request.resource.data.status == 'pending'
+              && request.resource.data.applicantId == applicantUid
+              && request.resource.data.createdAt == resource.data.createdAt
+              && request.resource.data.updatedAt == request.time
+            )
+          );
+
+        allow delete: if false;
+      }
+    }
+  }
+}
