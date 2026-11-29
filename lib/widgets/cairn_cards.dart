@@ -8,7 +8,6 @@ import '../theme/cairn_typography.dart';
 
 enum CairnCardVariant { standard, emeraldTint, deadlineTint, amberTint }
 
-/// Standard dark container card with 1px border and optional semantic tint.
 class CairnCard extends StatelessWidget {
   const CairnCard({
     super.key,
@@ -45,25 +44,46 @@ class CairnCard extends StatelessWidget {
       width: double.infinity,
       padding: padding,
       decoration: BoxDecoration(
-        color: bg,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color.lerp(bg, CairnColors.textPrimary, 0.035)!,
+            bg,
+            Color.lerp(bg, Colors.black, 0.08)!,
+          ],
+        ),
         borderRadius: BorderRadius.circular(CairnRadius.card),
-        border: Border.all(color: border, width: 1),
+        border: Border.all(
+          color: Color.lerp(border, CairnColors.textPrimary, 0.08)!,
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x26000000),
+            blurRadius: 18,
+            offset: Offset(0, 8),
+          ),
+        ],
       ),
       child: child,
     );
 
     if (onTap == null) return box;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(CairnRadius.card),
-      child: box,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(CairnRadius.card),
+        splashColor: CairnColors.primary.withValues(alpha: 0.08),
+        highlightColor: CairnColors.primary.withValues(alpha: 0.035),
+        child: box,
+      ),
     );
   }
 }
 
 enum CairnBadgeTone { emerald, amber, red, blue, neutral }
 
-/// Pill badge tag used for match percentages, missing skills, deadlines, and statuses.
 class CairnBadge extends StatelessWidget {
   const CairnBadge({
     super.key,
@@ -146,7 +166,6 @@ class CairnBadge extends StatelessWidget {
   }
 }
 
-/// Rounded horizontal skill/score progress bar (`#20252B` track, `#5FC3A8` or `#EDBD51` fill).
 class CairnProgressBar extends StatelessWidget {
   const CairnProgressBar({
     super.key,
@@ -163,31 +182,36 @@ class CairnProgressBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final clamped = value.clamp(0.0, 1.0);
     return LayoutBuilder(
-      builder: (context, constraints) {
-        return Container(
+      builder: (context, constraints) => Container(
+        height: height,
+        width: constraints.maxWidth,
+        decoration: BoxDecoration(
+          color: CairnColors.surfaceElevated,
+          borderRadius: BorderRadius.circular(CairnRadius.pill),
+        ),
+        alignment: Alignment.centerLeft,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 520),
+          curve: Curves.easeOutCubic,
           height: height,
-          width: constraints.maxWidth,
+          width: constraints.maxWidth * clamped,
           decoration: BoxDecoration(
-            color: CairnColors.surfaceElevated,
+            color: color,
             borderRadius: BorderRadius.circular(CairnRadius.pill),
+            boxShadow: [
+              BoxShadow(
+                color: color.withValues(alpha: 0.24),
+                blurRadius: 9,
+                spreadRadius: -3,
+              ),
+            ],
           ),
-          alignment: Alignment.centerLeft,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 220),
-            height: height,
-            width: constraints.maxWidth * clamped,
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(CairnRadius.pill),
-            ),
-          ),
-        );
-      },
+        ),
+      ),
     );
   }
 }
 
-/// Circular letter avatar (`S`, `K`, `N`, `Y`, `D`, `H`, `L`, ...).
 class CairnAvatar extends StatelessWidget {
   const CairnAvatar({
     super.key,
@@ -203,30 +227,25 @@ class CairnAvatar extends StatelessWidget {
   final Color? borderColor;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: color,
-        shape: BoxShape.circle,
-        border: borderColor != null
-            ? Border.all(color: borderColor!, width: 1.5)
-            : null,
-      ),
-      child: Text(
-        letter.toUpperCase(),
-        style: CairnTypography.subtitle(color: CairnColors.textPrimary).copyWith(
-          fontSize: size * 0.42,
-          fontWeight: FontWeight.w700,
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: color,
+          shape: BoxShape.circle,
+          border: borderColor != null
+              ? Border.all(color: borderColor!, width: 1.5)
+              : null,
         ),
-      ),
-    );
-  }
+        child: Text(
+          letter.toUpperCase(),
+          style: CairnTypography.subtitle(color: CairnColors.textPrimary)
+              .copyWith(fontSize: size * 0.42, fontWeight: FontWeight.w700),
+        ),
+      );
 }
 
-/// Overlapping avatar stack shown on team cards (`06-teams.png`).
 class CairnAvatarStack extends StatelessWidget {
   const CairnAvatarStack({super.key, required this.members});
 
@@ -236,7 +255,8 @@ class CairnAvatarStack extends StatelessWidget {
   Widget build(BuildContext context) {
     const size = 24.0;
     const overlap = 16.0;
-    final totalWidth = members.isEmpty ? 0.0 : size + (members.length - 1) * overlap;
+    final totalWidth =
+        members.isEmpty ? 0.0 : size + (members.length - 1) * overlap;
     return SizedBox(
       width: totalWidth,
       height: size,
@@ -258,7 +278,6 @@ class CairnAvatarStack extends StatelessWidget {
   }
 }
 
-/// Uppercase section header with optional right action link (`See all`, `Insights`, `Fix these`).
 class CairnSectionHeader extends StatelessWidget {
   const CairnSectionHeader({
     super.key,
@@ -272,34 +291,32 @@ class CairnSectionHeader extends StatelessWidget {
   final VoidCallback? onActionTap;
 
   @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            title.toUpperCase(),
-            style: CairnTypography.sectionHeader(),
-          ),
-        ),
-        if (actionLabel != null)
-          InkWell(
-            onTap: onActionTap,
-            borderRadius: BorderRadius.circular(6),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-              child: Text(
-                actionLabel!,
-                style: CairnTypography.badge(color: CairnColors.primary)
-                    .copyWith(fontSize: 13.5),
-              ),
+  Widget build(BuildContext context) => Row(
+        children: [
+          Expanded(
+            child: Text(
+              title.toUpperCase(),
+              style: CairnTypography.sectionHeader(),
             ),
           ),
-      ],
-    );
-  }
+          if (actionLabel != null)
+            InkWell(
+              onTap: onActionTap,
+              borderRadius: BorderRadius.circular(6),
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                child: Text(
+                  actionLabel!,
+                  style: CairnTypography.badge(color: CairnColors.primary)
+                      .copyWith(fontSize: 13.5),
+                ),
+              ),
+            ),
+        ],
+      );
 }
 
-/// Rounded square icon container (`40x40`, radius `12`) used in AI tip banners, notifications, sign out.
 class CairnIconBox extends StatelessWidget {
   const CairnIconBox({
     super.key,
@@ -313,21 +330,18 @@ class CairnIconBox extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(CairnRadius.md),
-      ),
-      child: child,
-    );
-  }
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: backgroundColor,
+          borderRadius: BorderRadius.circular(CairnRadius.md),
+        ),
+        child: child,
+      );
 }
 
-/// Numbered badge (`1`, `2`, `3`, `4`) inside requirement & leaderboard cards.
 class CairnNumberBadge extends StatelessWidget {
   const CairnNumberBadge({
     super.key,
@@ -339,26 +353,25 @@ class CairnNumberBadge extends StatelessWidget {
   final bool emerald;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 28,
-      height: 28,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: emerald ? CairnColors.emeraldBadgeBg : CairnColors.surfaceElevated,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Text(
-        '$number',
-        style: CairnTypography.badge(
-          color: emerald ? CairnColors.primary : CairnColors.textSecondary,
-        ).copyWith(fontSize: 13),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Container(
+        width: 28,
+        height: 28,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: emerald
+              ? CairnColors.emeraldBadgeBg
+              : CairnColors.surfaceElevated,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Text(
+          '$number',
+          style: CairnTypography.badge(
+            color: emerald ? CairnColors.primary : CairnColors.textSecondary,
+          ).copyWith(fontSize: 13),
+        ),
+      );
 }
 
-/// Circular score gauge used on `13-review.png` (`8.4 / of 10`).
 class CairnCircularScoreGauge extends StatelessWidget {
   const CairnCircularScoreGauge({
     super.key,
@@ -372,34 +385,32 @@ class CairnCircularScoreGauge extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: size,
-      height: size,
-      child: CustomPaint(
-        painter: _ScoreRingPainter(progress: (score / maxScore).clamp(0.0, 1.0)),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              score.toStringAsFixed(1),
-              style: CairnTypography.heroNumber().copyWith(fontSize: 25),
-            ),
-            Text(
-              'of ${maxScore.toInt()}',
-              style: CairnTypography.label(color: CairnColors.textSecondary)
-                  .copyWith(fontSize: 12),
-            ),
-          ],
+  Widget build(BuildContext context) => SizedBox(
+        width: size,
+        height: size,
+        child: CustomPaint(
+          painter:
+              _ScoreRingPainter(progress: (score / maxScore).clamp(0.0, 1.0)),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                score.toStringAsFixed(1),
+                style: CairnTypography.heroNumber().copyWith(fontSize: 25),
+              ),
+              Text(
+                'of ${maxScore.toInt()}',
+                style: CairnTypography.label(color: CairnColors.textSecondary)
+                    .copyWith(fontSize: 12),
+              ),
+            ],
+          ),
         ),
-      ),
-    );
-  }
+      );
 }
 
 class _ScoreRingPainter extends CustomPainter {
   const _ScoreRingPainter({required this.progress});
-
   final double progress;
 
   @override
@@ -407,13 +418,11 @@ class _ScoreRingPainter extends CustomPainter {
     const stroke = 6.5;
     final rect = Offset.zero & size;
     final arcRect = rect.deflate(stroke / 2);
-
     final trackPaint = Paint()
       ..color = CairnColors.surfaceElevated
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke;
     canvas.drawArc(arcRect, 0, math.pi * 2, false, trackPaint);
-
     final activePaint = Paint()
       ..color = CairnColors.primary
       ..style = PaintingStyle.stroke
