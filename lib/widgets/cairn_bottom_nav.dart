@@ -1,14 +1,15 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/cairn_colors.dart';
 import '../theme/cairn_motion.dart';
 import '../theme/cairn_spacing.dart';
 import '../theme/cairn_typography.dart';
-import 'cairn_glass.dart';
 
 enum CairnTab { home, teams, project, learn, profile }
 
-/// Floating, sculpted glass navigation for the main Cairn experience.
+/// A restrained floating glass navigation with a soft, dimensional edge.
 class CairnBottomNav extends StatelessWidget {
   const CairnBottomNav({
     super.key,
@@ -38,132 +39,111 @@ class CairnBottomNav extends StatelessWidget {
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 560),
-              child: CairnGlassPanel(
-                padding: const EdgeInsets.all(3),
-                radius: CairnRadius.floatingBar,
-                child: SizedBox(
-                  height: CairnSpacing.bottomNavHeight,
-                  child: Row(
-                    children: _items.map((item) {
-                      final active = item.tab == currentTab;
-                      return Expanded(
-                        child: Semantics(
-                          button: true,
-                          selected: active,
-                          label: item.label,
-                          child: Tooltip(
-                            message: item.label,
-                            child: InkWell(
-                              onTap: () => onSelectTab(item.tab),
-                              borderRadius: BorderRadius.circular(19),
-                              child: AnimatedContainer(
-                                duration: CairnMotion.control,
-                                curve: Curves.easeOutQuart,
-                                margin: const EdgeInsets.symmetric(
-                                  horizontal: 2,
-                                  vertical: 1,
-                                ),
-                                decoration: BoxDecoration(
-                                  gradient: active
-                                      ? LinearGradient(
-                                          begin: Alignment.topLeft,
-                                          end: Alignment.bottomRight,
-                                          colors: [
-                                            CairnColors.primary
-                                                .withValues(alpha: 0.25),
-                                            CairnColors.primary
-                                                .withValues(alpha: 0.10),
-                                            CairnColors.surfaceElevated
-                                                .withValues(alpha: 0.18),
-                                          ],
-                                        )
-                                      : null,
-                                  color: active
-                                      ? null
-                                      : Colors.transparent,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(CairnRadius.floatingBar),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                  child: Container(
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          CairnColors.surfaceElevated.withValues(alpha: 0.88),
+                          CairnColors.surface.withValues(alpha: 0.91),
+                          CairnColors.background.withValues(alpha: 0.96),
+                        ],
+                      ),
+                      borderRadius:
+                          BorderRadius.circular(CairnRadius.floatingBar),
+                      border: Border.all(
+                        color: CairnColors.textPrimary.withValues(alpha: 0.12),
+                        width: 1,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.38),
+                          blurRadius: 22,
+                          spreadRadius: -8,
+                          offset: const Offset(0, 10),
+                        ),
+                        BoxShadow(
+                          color: CairnColors.primary.withValues(alpha: 0.045),
+                          blurRadius: 18,
+                          spreadRadius: -10,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: SizedBox(
+                      height: CairnSpacing.bottomNavHeight,
+                      child: Row(
+                        children: _items.map((item) {
+                          final active = item.tab == currentTab;
+                          return Expanded(
+                            child: Semantics(
+                              button: true,
+                              selected: active,
+                              label: item.label,
+                              child: Tooltip(
+                                message: item.label,
+                                child: InkWell(
+                                  onTap: () => onSelectTab(item.tab),
                                   borderRadius: BorderRadius.circular(17),
-                                  border: active
-                                      ? Border.all(
-                                          color: CairnColors.primary
-                                              .withValues(alpha: 0.34),
-                                          width: 1,
-                                        )
-                                      : Border.all(
-                                          color: Colors.transparent,
-                                          width: 1,
-                                        ),
-                                  boxShadow: active
-                                      ? [
-                                          BoxShadow(
-                                            color: CairnColors.primary
-                                                .withValues(alpha: 0.20),
-                                            blurRadius: 20,
-                                            spreadRadius: -7,
-                                            offset: const Offset(0, 5),
-                                          ),
-                                          BoxShadow(
-                                            color: CairnColors.textPrimary
-                                                .withValues(alpha: 0.08),
-                                            blurRadius: 1,
-                                            offset: const Offset(0, -1),
-                                          ),
-                                        ]
-                                      : const [],
-                                ),
-                                child: Stack(
-                                  alignment: Alignment.center,
-                                  children: [
-                                    if (active)
-                                      Positioned(
-                                        top: 0,
-                                        left: 9,
-                                        right: 9,
-                                        child: IgnorePointer(
-                                          child: Container(
-                                            height: 1.5,
-                                            decoration: BoxDecoration(
-                                              gradient: LinearGradient(
-                                                colors: [
-                                                  Colors.transparent,
-                                                  CairnColors.textPrimary
-                                                      .withValues(alpha: 0.55),
-                                                  CairnColors.primary
-                                                      .withValues(alpha: 0.42),
-                                                  Colors.transparent,
-                                                ],
+                                  child: AnimatedContainer(
+                                    duration: CairnMotion.control,
+                                    curve: Curves.easeOutCubic,
+                                    margin: const EdgeInsets.symmetric(
+                                      horizontal: 2,
+                                      vertical: 1,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: active
+                                          ? CairnColors.primary
+                                              .withValues(alpha: 0.12)
+                                          : Colors.transparent,
+                                      borderRadius: BorderRadius.circular(16),
+                                      border: active
+                                          ? Border.all(
+                                              color: CairnColors.primary
+                                                  .withValues(alpha: 0.20),
+                                              width: 0.8,
+                                            )
+                                          : null,
+                                      boxShadow: active
+                                          ? [
+                                              BoxShadow(
+                                                color: CairnColors.primary
+                                                    .withValues(alpha: 0.075),
+                                                blurRadius: 10,
+                                                spreadRadius: -5,
+                                                offset: const Offset(0, 3),
                                               ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    Column(
+                                            ]
+                                          : const [],
+                                    ),
+                                    child: Column(
                                       mainAxisAlignment:
                                           MainAxisAlignment.center,
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        AnimatedSlide(
-                                          offset: active
-                                              ? const Offset(0, -0.08)
-                                              : Offset.zero,
+                                        AnimatedScale(
+                                          scale: active ? 1.08 : 1,
                                           duration: CairnMotion.control,
-                                          curve: Curves.easeOutBack,
-                                          child: AnimatedScale(
-                                            scale: active ? 1.16 : 1,
-                                            duration: CairnMotion.control,
-                                            curve: Curves.easeOutBack,
-                                            child: Icon(
-                                              item.icon,
-                                              size: 21,
-                                              color: active
-                                                  ? CairnColors.primary
-                                                  : CairnColors.textSecondary,
-                                            ),
+                                          curve: Curves.easeOutCubic,
+                                          child: Icon(
+                                            item.icon,
+                                            size: 21,
+                                            color: active
+                                                ? CairnColors.primary
+                                                : CairnColors.textSecondary,
                                           ),
                                         ),
                                         const SizedBox(height: 3),
                                         AnimatedDefaultTextStyle(
                                           duration: CairnMotion.control,
-                                          curve: Curves.easeOutQuart,
+                                          curve: Curves.easeOutCubic,
                                           style: CairnTypography.navLabel(
                                             active: active,
                                           ).copyWith(
@@ -178,14 +158,14 @@ class CairnBottomNav extends StatelessWidget {
                                         ),
                                       ],
                                     ),
-                                  ],
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                        ),
-                      );
-                    }).toList(),
+                          );
+                        }).toList(),
+                      ),
+                    ),
                   ),
                 ),
               ),
