@@ -70,7 +70,7 @@ void main() {
     await expectVisibleBody(
       tester,
       screen: const AcademyScreen(),
-      bodyText: 'Build skills that\\nship real work.',
+      bodyText: 'Build skills that\nship real work.',
     );
   });
 
