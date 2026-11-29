@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../data/cairn_demo_data.dart';
+import '../models/team_record.dart';
 import '../navigation/cairn_routes.dart';
+import '../repositories/team_repository.dart';
 import '../state/cairn_app_state.dart';
 import '../theme/cairn_colors.dart';
 import '../theme/cairn_spacing.dart';
@@ -10,49 +11,69 @@ import '../widgets/cairn_app_bar.dart';
 import '../widgets/cairn_bottom_nav.dart';
 import '../widgets/cairn_buttons.dart';
 import '../widgets/cairn_cards.dart';
-import '../widgets/cairn_logo.dart';
-import 'empty_state_screen.dart';
 
-/// Team join requests screen backed by [CairnAppState].
-class TeamJoinRequestsScreen extends StatelessWidget {
-  const TeamJoinRequestsScreen({super.key});
+/// Creator-only join request review, backed by Firestore transactions.
+class TeamJoinRequestsScreen extends StatefulWidget {
+  const TeamJoinRequestsScreen({super.key, required this.teamId});
 
-  void _updateStatus(
-    BuildContext context,
-    CairnAppState state,
-    JoinRequestItem item,
-    String status,
-  ) {
-    final index = state.joinRequests.indexWhere(
-      (request) => request.id == item.id,
-    );
-    if (index < 0) return;
-    state.updateJoinRequestStatus(index, status);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          '$status ${item.applicantName}\'s request for ${item.teamName}.',
+  final String teamId;
+
+  @override
+  State<TeamJoinRequestsScreen> createState() =>
+      _TeamJoinRequestsScreenState();
+}
+
+class _TeamJoinRequestsScreenState extends State<TeamJoinRequestsScreen> {
+  final _repository = TeamRepository();
+  final Set<String> _busyRequestIds = {};
+
+  Future<void> _review(
+    TeamJoinRequestRecord request, {
+    required bool approve,
+  }) async {
+    setState(() => _busyRequestIds.add(request.applicantId));
+    try {
+      await _repository.reviewJoinRequest(
+        teamId: widget.teamId,
+        applicantId: request.applicantId,
+        approve: approve,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            approve
+                ? '${request.displayName} was added to the team.'
+                : 'Request from ${request.displayName} was declined.',
+          ),
         ),
-      ),
-    );
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            error.toString().contains('Only the team creator')
+                ? 'Only the team creator can review these requests.'
+                : 'The request could not be updated. Refresh and try again.',
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _busyRequestIds.remove(request.applicantId));
+      }
+    }
+  }
+
+  String _dateLabel(DateTime? date) {
+    if (date == null) return 'Received recently';
+    return 'Received ${date.day}/${date.month}/${date.year}';
   }
 
   @override
   Widget build(BuildContext context) {
     final state = CairnStateScope.of(context);
-    final activeTeam = state.activeTeam;
-    final allRequests = state.joinRequests;
-    final requests = activeTeam != null && state.isTeamCreator(activeTeam.id)
-        ? allRequests
-            .where(
-              (request) =>
-                  request.teamName.trim().toLowerCase() ==
-                  activeTeam.name.trim().toLowerCase(),
-            )
-            .toList()
-        : allRequests;
-    final pendingCount =
-        requests.where((request) => request.status == 'Pending').length;
 
     return Scaffold(
       backgroundColor: CairnColors.background,
@@ -75,51 +96,55 @@ class TeamJoinRequestsScreen extends StatelessWidget {
                   CairnSpacing.screenHorizontal,
                   24,
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Team join requests',
-                      style: CairnTypography.displayMedium(),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Review people who requested to join your team. Applicants can come from any tech track.',
-                      style: CairnTypography.bodyLarge(
-                        color: CairnColors.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    CairnSectionHeader(
-                      title: '$pendingCount PENDING REQUESTS',
-                    ),
-                    const SizedBox(height: 12),
-                    if (requests.isEmpty)
-                      CairnEmptyState(
-                        icon: Icons.people_outline_rounded,
-                        title: 'No join requests',
-                        description:
-                            'When someone requests to join your team, their profile will appear here for your approval.',
-                        actionLabel: 'Browse teams',
-                        onAction: () =>
-                            Navigator.of(context).pushNamedAndRemoveUntil(
-                          CairnRoutes.shell,
-                          (r) => false,
-                          arguments: CairnTab.teams,
+                child: StreamBuilder<List<TeamJoinRequestRecord>>(
+                  stream: _repository.watchPendingRequests(widget.teamId),
+                  builder: (context, snapshot) {
+                    if (snapshot.hasError) {
+                      return _buildInfo(
+                        'Requests could not be loaded',
+                        'Only the team creator can review requests. Check your connection or permissions.',
+                      );
+                    }
+                    if (!snapshot.hasData) {
+                      return const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 56),
+                        child: Center(child: CircularProgressIndicator()),
+                      );
+                    }
+
+                    final requests = snapshot.data!;
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Review applicants',
+                          style: CairnTypography.displayMedium(),
                         ),
-                      )
-                    else
-                      for (var i = 0; i < requests.length; i++) ...[
-                        _JoinRequestCard(
-                          item: requests[i],
-                          onAccept: () =>
-                              _updateStatus(context, state, requests[i], 'Accepted'),
-                          onDecline: () =>
-                              _updateStatus(context, state, requests[i], 'Declined'),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Accepting a request adds that person as a member and updates the team capacity in one transaction.',
+                          style: CairnTypography.body(
+                            color: CairnColors.textSecondary,
+                          ),
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 20),
+                        CairnSectionHeader(
+                          title: '${requests.length} PENDING REQUESTS',
+                        ),
+                        const SizedBox(height: 12),
+                        if (requests.isEmpty)
+                          _buildInfo(
+                            'No pending requests',
+                            'New requests from developers will appear here.',
+                          )
+                        else
+                          for (final request in requests) ...[
+                            _buildRequestCard(request),
+                            const SizedBox(height: 14),
+                          ],
                       ],
-                  ],
+                    );
+                  },
                 ),
               ),
             ),
@@ -130,28 +155,31 @@ class TeamJoinRequestsScreen extends StatelessWidget {
         currentTab: CairnTab.teams,
         onSelectTab: (tab) => Navigator.of(context).pushNamedAndRemoveUntil(
           CairnRoutes.shell,
-          (r) => false,
+          (route) => false,
           arguments: tab,
         ),
       ),
     );
   }
-}
 
-class _JoinRequestCard extends StatelessWidget {
-  const _JoinRequestCard({
-    required this.item,
-    required this.onAccept,
-    required this.onDecline,
-  });
+  Widget _buildInfo(String title, String description) {
+    return CairnCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: CairnTypography.title()),
+          const SizedBox(height: 6),
+          Text(
+            description,
+            style: CairnTypography.body(color: CairnColors.textSecondary),
+          ),
+        ],
+      ),
+    );
+  }
 
-  final JoinRequestItem item;
-  final VoidCallback onAccept;
-  final VoidCallback onDecline;
-
-  @override
-  Widget build(BuildContext context) {
-    final isPending = item.status == 'Pending';
+  Widget _buildRequestCard(TeamJoinRequestRecord request) {
+    final isBusy = _busyRequestIds.contains(request.applicantId);
 
     return CairnCard(
       padding: const EdgeInsets.all(18),
@@ -161,8 +189,10 @@ class _JoinRequestCard extends StatelessWidget {
           Row(
             children: [
               CairnAvatar(
-                letter: item.letter,
-                color: item.color,
+                letter: request.displayName.isEmpty
+                    ? 'C'
+                    : request.displayName[0].toUpperCase(),
+                color: CairnColors.avatarPurple,
                 size: 44,
               ),
               const SizedBox(width: 14),
@@ -170,23 +200,13 @@ class _JoinRequestCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            item.applicantName,
-                            style: CairnTypography.title(),
-                          ),
-                        ),
-                        CairnBadge(
-                          label: '${item.matchPercent}% match',
-                          tone: CairnBadgeTone.emerald,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
                     Text(
-                      '${item.trackAndSkill} · ${item.timeAgo}',
+                      request.displayName,
+                      style: CairnTypography.title(),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      _dateLabel(request.createdAt),
                       style: CairnTypography.body(
                         color: CairnColors.textSecondary,
                       ),
@@ -194,56 +214,45 @@ class _JoinRequestCard extends StatelessWidget {
                   ],
                 ),
               ),
+              const CairnBadge(
+                label: 'Pending',
+                tone: CairnBadgeTone.emerald,
+              ),
             ],
           ),
-          const SizedBox(height: 14),
-          CairnCard(
-            variant: CairnCardVariant.emeraldTint,
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const CairnSparkleIcon(size: 16),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    'For ${item.teamName}: ${item.aiNote}',
-                    style: CairnTypography.body(
-                      color: CairnColors.textSecondary,
-                    ),
-                  ),
-                ),
-              ],
+          if (request.message != null && request.message!.trim().isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Text(
+              request.message!,
+              style: CairnTypography.body(
+                color: CairnColors.textSecondary,
+              ),
             ),
+          ],
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: CairnSecondaryButton(
+                  label: isBusy ? 'Please wait' : 'Decline',
+                  height: 46,
+                  onPressed: isBusy
+                      ? null
+                      : () => _review(request, approve: false),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: CairnPrimaryButton(
+                  label: isBusy ? 'Please wait' : 'Accept',
+                  height: 46,
+                  onPressed: isBusy
+                      ? null
+                      : () => _review(request, approve: true),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 14),
-          if (isPending)
-            Row(
-              children: [
-                Expanded(
-                  child: CairnSecondaryButton(
-                    label: 'Decline',
-                    height: 46,
-                    onPressed: onDecline,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: CairnPrimaryButton(
-                    label: 'Accept',
-                    height: 46,
-                    onPressed: onAccept,
-                  ),
-                ),
-              ],
-            )
-          else
-            CairnBadge(
-              label: item.status,
-              tone: item.status == 'Accepted'
-                  ? CairnBadgeTone.emerald
-                  : CairnBadgeTone.red,
-            ),
         ],
       ),
     );
