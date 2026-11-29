@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/cairn_colors.dart';
-import '../theme/cairn_motion.dart';
 import '../widgets/cairn_bottom_nav.dart';
 import '../widgets/cairn_glass.dart';
 import 'home_screen.dart';
