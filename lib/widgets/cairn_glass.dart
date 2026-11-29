@@ -16,27 +16,35 @@ class CairnAmbientBackground extends StatelessWidget {
         children: [
           const ColoredBox(color: CairnColors.background),
           Positioned(
-            top: -150,
-            right: -110,
+            top: -170,
+            right: -120,
             child: _GlowOrb(
-              size: 330,
-              color: CairnColors.primary.withValues(alpha: 0.105),
+              size: 370,
+              color: CairnColors.primary.withValues(alpha: 0.14),
             ),
           ),
           Positioned(
-            top: 310,
-            left: -210,
-            child: _GlowOrb(
-              size: 300,
-              color: CairnColors.avatarBlue.withValues(alpha: 0.12),
-            ),
-          ),
-          Positioned(
-            bottom: -220,
-            right: -100,
+            top: 280,
+            left: -220,
             child: _GlowOrb(
               size: 340,
-              color: CairnColors.primary.withValues(alpha: 0.055),
+              color: CairnColors.avatarBlue.withValues(alpha: 0.15),
+            ),
+          ),
+          Positioned(
+            bottom: -230,
+            right: -110,
+            child: _GlowOrb(
+              size: 380,
+              color: CairnColors.primary.withValues(alpha: 0.085),
+            ),
+          ),
+          Positioned(
+            bottom: 120,
+            left: -190,
+            child: _GlowOrb(
+              size: 270,
+              color: CairnColors.avatarPurple.withValues(alpha: 0.075),
             ),
           ),
           child,
@@ -52,7 +60,7 @@ class _GlowOrb extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IgnorePointer(
         child: ImageFiltered(
-          imageFilter: ImageFilter.blur(sigmaX: 42, sigmaY: 42),
+          imageFilter: ImageFilter.blur(sigmaX: 48, sigmaY: 48),
           child: Container(
             width: size,
             height: size,
@@ -67,6 +75,7 @@ class _GlowOrb extends StatelessWidget {
       );
 }
 
+/// Shared multi-layer glass surface used throughout Cairn.
 class CairnGlassPanel extends StatelessWidget {
   const CairnGlassPanel({
     super.key,
@@ -82,68 +91,114 @@ class CairnGlassPanel extends StatelessWidget {
   final Color? tint;
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-        borderRadius: BorderRadius.circular(radius),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: Container(
-            padding: padding,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  (tint ?? CairnColors.surfaceElevated).withValues(alpha: 0.72),
-                  CairnColors.surface.withValues(alpha: 0.52),
-                  CairnColors.surface.withValues(alpha: 0.72),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(radius),
-              border: Border.all(
-                color: CairnColors.textPrimary.withValues(alpha: 0.14),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: CairnColors.primary.withValues(alpha: 0.055),
-                  blurRadius: 28,
-                  spreadRadius: -12,
-                  offset: const Offset(0, 12),
-                ),
-                const BoxShadow(
-                  color: Color(0x55000000),
-                  blurRadius: 22,
-                  offset: Offset(0, 10),
-                ),
+  Widget build(BuildContext context) {
+    final base = tint ?? CairnColors.surfaceElevated;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 26, sigmaY: 26),
+        child: Container(
+          padding: padding,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                base.withValues(alpha: 0.62),
+                CairnColors.surface.withValues(alpha: 0.38),
+                CairnColors.surface.withValues(alpha: 0.54),
+                base.withValues(alpha: 0.30),
               ],
+              stops: const [0, 0.34, 0.72, 1],
             ),
-            child: Stack(
-              fit: StackFit.passthrough,
-              children: [
-                child,
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  child: IgnorePointer(
-                    child: Container(
-                      height: 1,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            CairnColors.textPrimary.withValues(alpha: 0.22),
-                            CairnColors.primary.withValues(alpha: 0.12),
-                            CairnColors.textPrimary.withValues(alpha: 0.015),
-                          ],
-                        ),
+            borderRadius: BorderRadius.circular(radius),
+            border: Border.all(
+              color: CairnColors.textPrimary.withValues(alpha: 0.20),
+              width: 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: CairnColors.primary.withValues(alpha: 0.10),
+                blurRadius: 34,
+                spreadRadius: -10,
+                offset: const Offset(0, 14),
+              ),
+              const BoxShadow(
+                color: Color(0x66000000),
+                blurRadius: 28,
+                spreadRadius: -8,
+                offset: Offset(0, 16),
+              ),
+              BoxShadow(
+                color: CairnColors.textPrimary.withValues(alpha: 0.035),
+                blurRadius: 2,
+                spreadRadius: 0,
+                offset: const Offset(0, -1),
+              ),
+            ],
+          ),
+          child: Stack(
+            fit: StackFit.passthrough,
+            children: [
+              child,
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: IgnorePointer(
+                  child: Container(
+                    height: 2,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          Colors.transparent,
+                          CairnColors.textPrimary.withValues(alpha: 0.30),
+                          CairnColors.primary.withValues(alpha: 0.22),
+                          CairnColors.textPrimary.withValues(alpha: 0.08),
+                          Colors.transparent,
+                        ],
+                        stops: const [0, 0.18, 0.5, 0.82, 1],
                       ),
                     ),
                   ),
                 ),
-              ],
-            ),
+              ),
+              Positioned(
+                top: -34,
+                left: 18,
+                right: 18,
+                child: IgnorePointer(
+                  child: Container(
+                    height: 46,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(100),
+                      gradient: RadialGradient(
+                        colors: [
+                          CairnColors.textPrimary.withValues(alpha: 0.075),
+                          CairnColors.textPrimary.withValues(alpha: 0),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                bottom: 0,
+                left: 20,
+                right: 20,
+                child: IgnorePointer(
+                  child: Container(
+                    height: 1,
+                    color: CairnColors.textPrimary.withValues(alpha: 0.07),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-      );
+      ),
+    );
+  }
 }
 
 class CairnReveal extends StatefulWidget {
@@ -152,7 +207,7 @@ class CairnReveal extends StatefulWidget {
     required this.child,
     this.delay = Duration.zero,
     this.duration = CairnMotion.reveal,
-    this.offset = 22,
+    this.offset = 18,
   });
 
   final Widget child;
@@ -172,21 +227,21 @@ class _CairnRevealState extends State<CairnReveal>
   );
   late final Animation<double> _opacity = CurvedAnimation(
     parent: _controller,
-    curve: Curves.easeOutCubic,
+    curve: Curves.easeOutQuart,
   );
   late final Animation<Offset> _slide = Tween<Offset>(
     begin: Offset(0, widget.offset / 100),
     end: Offset.zero,
   ).animate(CurvedAnimation(
     parent: _controller,
-    curve: Curves.easeOutCubic,
+    curve: Curves.easeOutQuart,
   ));
   late final Animation<double> _scale = Tween<double>(
-    begin: 0.975,
+    begin: 0.965,
     end: 1,
   ).animate(CurvedAnimation(
     parent: _controller,
-    curve: Curves.easeOutBack,
+    curve: Curves.easeOutCubic,
   ));
 
   @override
