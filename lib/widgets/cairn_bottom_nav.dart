@@ -141,14 +141,12 @@ class CairnBottomNav extends StatelessWidget {
                                           MainAxisAlignment.center,
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        AnimatedContainer(
+                                        AnimatedSlide(
+                                          offset: active
+                                              ? const Offset(0, -0.08)
+                                              : Offset.zero,
                                           duration: CairnMotion.control,
                                           curve: Curves.easeOutBack,
-                                          transform: Matrix4.translationValues(
-                                            0,
-                                            active ? -1.5 : 0,
-                                            0,
-                                          ),
                                           child: AnimatedScale(
                                             scale: active ? 1.16 : 1,
                                             duration: CairnMotion.control,
