@@ -108,6 +108,10 @@ service cloud.firestore {
 
         allow create: if signedIn()
           && request.auth.uid == applicantUid
+          && request.resource.data.keys().hasOnly([
+            'applicantId', 'displayName', 'status', 'message',
+            'createdAt', 'updatedAt'
+          ])
           && request.resource.data.applicantId == applicantUid
           && request.resource.data.status == 'pending'
           && request.resource.data.createdAt == request.time
@@ -124,6 +128,8 @@ service cloud.firestore {
             (
               isTeamCreator(teamId)
               && resource.data.status == 'pending'
+              && request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly(['status', 'decisionBy', 'decisionAt', 'updatedAt'])
               && request.resource.data.status in ['accepted', 'declined']
               && request.resource.data.applicantId == applicantUid
               && request.resource.data.decisionBy == request.auth.uid
@@ -134,6 +140,8 @@ service cloud.firestore {
             (
               request.auth.uid == applicantUid
               && resource.data.status == 'pending'
+              && request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly(['status', 'updatedAt'])
               && request.resource.data.status == 'withdrawn'
               && request.resource.data.applicantId == applicantUid
               && request.resource.data.updatedAt == request.time
@@ -142,6 +150,11 @@ service cloud.firestore {
             (
               request.auth.uid == applicantUid
               && resource.data.status in ['declined', 'withdrawn']
+              && request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly([
+                  'status', 'message', 'displayName', 'decisionBy',
+                  'decisionAt', 'updatedAt'
+                ])
               && request.resource.data.status == 'pending'
               && request.resource.data.applicantId == applicantUid
               && request.resource.data.createdAt == resource.data.createdAt
