@@ -3,13 +3,10 @@ import 'dart:ui' show ImageFilter;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/cairn_colors.dart';
-import '../theme/cairn_spacing.dart';
 import '../theme/cairn_typography.dart';
 import 'cairn_logo.dart';
 
-/// Top navigation bar matching the two variants in `CAIRN · Reusable UI.png`:
-/// 1) Brand bar: optional back button, centered/left Cairn logo + wordmark, optional bell.
-/// 2) Screen title bar: optional back button, serif screen title, optional bell.
+/// Compact, responsive glass header shared by Cairn screens.
 class CairnTopBar extends StatelessWidget {
   const CairnTopBar.brand({
     super.key,
@@ -41,72 +38,116 @@ class CairnTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final canPop = showBack || Navigator.of(context).canPop();
+    final canPop = showBack && Navigator.of(context).canPop();
 
     return ClipRect(
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
         child: Container(
-          height: 56,
-          padding: const EdgeInsets.symmetric(horizontal: CairnSpacing.screenHorizontal),
+          height: 54,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
-            color: CairnColors.background.withValues(alpha: 0.76),
+            color: CairnColors.background.withValues(alpha: 0.82),
             border: Border(
               bottom: BorderSide(
-                color: CairnColors.borderSubtle.withValues(alpha: 0.72),
+                color: CairnColors.textPrimary.withValues(alpha: 0.07),
+                width: 0.7,
               ),
             ),
           ),
-          child: Row(
-        children: [
-          if (showBack && centerBrand) ...[
-            _BackButton(onPressed: onBack ?? () => Navigator.of(context).maybePop()),
-            const Spacer(),
-            const CairnLogo(size: 26),
-            const SizedBox(width: 10),
-            Text('Cairn', style: CairnTypography.brandTitle(size: 22)),
-            const Spacer(),
-            if (showBell)
-              _BellButton(
-                hasUnread: hasUnreadNotifications,
-                onTap: onBellTap,
-              )
-            else
-              const SizedBox(width: 32),
-          ] else if (title == null) ...[
-            if (showBack && canPop) ...[
-              _BackButton(onPressed: onBack ?? () => Navigator.of(context).maybePop()),
-              const SizedBox(width: 10),
-            ],
-            const CairnLogo(size: 26),
-            const SizedBox(width: 10),
-            Text('Cairn', style: CairnTypography.brandTitle(size: 22)),
-            const Spacer(),
-            if (showBell)
-              _BellButton(
-                hasUnread: hasUnreadNotifications,
-                onTap: onBellTap,
-              ),
-          ] else ...[
-            if (showBack && canPop) ...[
-              _BackButton(onPressed: onBack ?? () => Navigator.of(context).maybePop()),
-              const SizedBox(width: 10),
-            ],
-            Expanded(
-              child: Text(
-                title!,
-                style: CairnTypography.title(color: CairnColors.textPrimary),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            if (showBell)
-              _BellButton(
-                hasUnread: hasUnreadNotifications,
-                onTap: onBellTap,
-              ),
-          ],
-        ],
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final compact = constraints.maxWidth < 360;
+              final logoSize = compact ? 21.0 : 23.0;
+              final titleSize = compact ? 18.0 : 19.0;
+
+              if (centerBrand && canPop) {
+                return Row(
+                  children: [
+                    _BarAction(
+                      icon: Icons.chevron_left_rounded,
+                      onTap: onBack ?? () => Navigator.of(context).maybePop(),
+                      tooltip: 'Back',
+                    ),
+                    const Spacer(),
+                    CairnLogo(size: logoSize),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Cairn',
+                      style: CairnTypography.brandTitle(size: titleSize),
+                    ),
+                    const Spacer(),
+                    if (showBell)
+                      _BellButton(
+                        hasUnread: hasUnreadNotifications,
+                        onTap: onBellTap,
+                      )
+                    else
+                      const SizedBox(width: 36),
+                  ],
+                );
+              }
+
+              if (title == null) {
+                return Row(
+                  children: [
+                    if (canPop) ...[
+                      _BarAction(
+                        icon: Icons.chevron_left_rounded,
+                        onTap: onBack ?? () => Navigator.of(context).maybePop(),
+                        tooltip: 'Back',
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+                    CairnLogo(size: logoSize),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Cairn',
+                      style: CairnTypography.brandTitle(size: titleSize),
+                    ),
+                    const Spacer(),
+                    if (showBell)
+                      _BellButton(
+                        hasUnread: hasUnreadNotifications,
+                        onTap: onBellTap,
+                      ),
+                  ],
+                );
+              }
+
+              return Row(
+                children: [
+                  if (canPop) ...[
+                    _BarAction(
+                      icon: Icons.chevron_left_rounded,
+                      onTap: onBack ?? () => Navigator.of(context).maybePop(),
+                      tooltip: 'Back',
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                  Expanded(
+                    child: Text(
+                      title!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: CairnTypography.title(
+                        color: CairnColors.textPrimary,
+                      ).copyWith(
+                        fontSize: titleSize,
+                        height: 1.15,
+                      ),
+                    ),
+                  ),
+                  if (showBell) ...[
+                    const SizedBox(width: 8),
+                    _BellButton(
+                      hasUnread: hasUnreadNotifications,
+                      onTap: onBellTap,
+                    ),
+                  ],
+                ],
+              );
+            },
           ),
         ),
       ),
@@ -114,26 +155,43 @@ class CairnTopBar extends StatelessWidget {
   }
 }
 
-class _BackButton extends StatelessWidget {
-  const _BackButton({required this.onPressed});
+class _BarAction extends StatelessWidget {
+  const _BarAction({
+    required this.icon,
+    required this.onTap,
+    required this.tooltip,
+  });
 
-  final VoidCallback onPressed;
+  final IconData icon;
+  final VoidCallback onTap;
+  final String tooltip;
 
   @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onPressed,
-      borderRadius: BorderRadius.circular(10),
-      child: const Padding(
-        padding: EdgeInsets.all(6),
-        child: Icon(
-          Icons.chevron_left_rounded,
-          size: 24,
-          color: CairnColors.textPrimary,
+  Widget build(BuildContext context) => Tooltip(
+        message: tooltip,
+        child: Material(
+          color: CairnColors.surfaceElevated.withValues(alpha: 0.68),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(
+              color: CairnColors.textPrimary.withValues(alpha: 0.07),
+            ),
+          ),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(12),
+            child: SizedBox(
+              width: 36,
+              height: 36,
+              child: Icon(
+                icon,
+                size: 21,
+                color: CairnColors.textPrimary,
+              ),
+            ),
+          ),
         ),
-      ),
-    );
-  }
+      );
 }
 
 class _BellButton extends StatelessWidget {
@@ -143,36 +201,48 @@ class _BellButton extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Padding(
-        padding: const EdgeInsets.all(6),
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            const Icon(
-              Icons.notifications_none_rounded,
-              size: 23,
-              color: CairnColors.textPrimary,
+  Widget build(BuildContext context) => Tooltip(
+        message: 'Notifications',
+        child: Material(
+          color: CairnColors.surfaceElevated.withValues(alpha: 0.68),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(
+              color: CairnColors.textPrimary.withValues(alpha: 0.07),
             ),
-            if (hasUnread)
-              Positioned(
-                right: 1,
-                top: 0,
-                child: Container(
-                  width: 7.5,
-                  height: 7.5,
-                  decoration: const BoxDecoration(
-                    color: CairnColors.notificationDot,
-                    shape: BoxShape.circle,
+          ),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(12),
+            child: SizedBox(
+              width: 36,
+              height: 36,
+              child: Stack(
+                alignment: Alignment.center,
+                clipBehavior: Clip.none,
+                children: [
+                  const Icon(
+                    Icons.notifications_none_rounded,
+                    size: 20,
+                    color: CairnColors.textPrimary,
                   ),
-                ),
+                  if (hasUnread)
+                    Positioned(
+                      right: 8,
+                      top: 7,
+                      child: Container(
+                        width: 6,
+                        height: 6,
+                        decoration: const BoxDecoration(
+                          color: CairnColors.notificationDot,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
+                ],
               ),
-          ],
+            ),
+          ),
         ),
-      ),
-    );
-  }
+      );
 }
