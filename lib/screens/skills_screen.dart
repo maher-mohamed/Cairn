@@ -157,7 +157,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
 
     return Scaffold(
       backgroundColor: CairnColors.background,
-      body: SafeArea(
+      body: SafeArea(top: false,
         bottom: !widget.isOnboarding,
         child: Column(
           children: [
