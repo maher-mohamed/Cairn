@@ -198,6 +198,7 @@ class _CairnAppState extends State<CairnApp> {
           builder: (_) => Scaffold(
             backgroundColor: CairnColors.background,
             body: SafeArea(
+              top: false,
               child: Column(
                 children: [
                   CairnTopBar.title(
