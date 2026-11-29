@@ -9,8 +9,7 @@ import '../theme/cairn_typography.dart';
 
 enum CairnTab { home, teams, project, learn, profile }
 
-/// Liquid-glass navigation with a floating indicator that follows the
-/// currently selected destination.
+/// Floating liquid-glass navigation with a smoothly animated active cradle.
 class CairnBottomNav extends StatelessWidget {
   const CairnBottomNav({
     super.key,
@@ -47,7 +46,7 @@ class CairnBottomNav extends StatelessWidget {
 
                   return TweenAnimationBuilder<double>(
                     tween: Tween<double>(end: selectedCenter),
-                    duration: const Duration(milliseconds: 420),
+                    duration: const Duration(milliseconds: 460),
                     curve: Curves.easeInOutCubic,
                     builder: (context, animatedCenter, _) {
                       return SizedBox(
@@ -59,124 +58,114 @@ class CairnBottomNav extends StatelessWidget {
                               left: 0,
                               right: 0,
                               bottom: 0,
-                              child: ClipPath(
-                                clipper: _ActiveNotchClipper(
+                              child: CustomPaint(
+                                painter: _NavBarShadowPainter(
                                   centerX: animatedCenter,
                                 ),
-                                child: BackdropFilter(
-                                  filter: ImageFilter.blur(
-                                    sigmaX: 24,
-                                    sigmaY: 24,
+                                foregroundPainter: _NavBarBorderPainter(
+                                  centerX: animatedCenter,
+                                ),
+                                child: ClipPath(
+                                  clipper: _NavBarClipper(
+                                    centerX: animatedCenter,
                                   ),
-                                  child: Container(
-                                    height: CairnSpacing.bottomNavHeight,
-                                    padding: const EdgeInsets.fromLTRB(
-                                      7, 5, 7, 3,
+                                  child: BackdropFilter(
+                                    filter: ImageFilter.blur(
+                                      sigmaX: 24,
+                                      sigmaY: 24,
                                     ),
-                                    decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        begin: Alignment.topLeft,
-                                        end: Alignment.bottomRight,
-                                        colors: [
-                                          CairnColors.surfaceElevated
-                                              .withValues(alpha: 0.92),
-                                          CairnColors.surface
-                                              .withValues(alpha: 0.88),
-                                          CairnColors.background
-                                              .withValues(alpha: 0.94),
+                                    child: Container(
+                                      height: CairnSpacing.bottomNavHeight,
+                                      padding: const EdgeInsets.fromLTRB(
+                                        7,
+                                        5,
+                                        7,
+                                        3,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                          colors: [
+                                            CairnColors.surfaceElevated
+                                                .withValues(alpha: 0.94),
+                                            CairnColors.surface
+                                                .withValues(alpha: 0.90),
+                                            CairnColors.background
+                                                .withValues(alpha: 0.95),
+                                          ],
+                                        ),
+                                        borderRadius: BorderRadius.circular(
+                                          CairnSpacing.bottomNavHeight / 2,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Expanded(
+                                            child: _NavItem(
+                                              label: 'Projects',
+                                              icon: Icons.grid_view_rounded,
+                                              active: currentTab ==
+                                                  CairnTab.project,
+                                              onTap: () => onSelectTab(
+                                                CairnTab.project,
+                                              ),
+                                            ),
+                                          ),
+                                          Expanded(
+                                            child: _NavItem(
+                                              label: 'Teams',
+                                              icon: Icons.people_outline_rounded,
+                                              active:
+                                                  currentTab == CairnTab.teams,
+                                              onTap: () => onSelectTab(
+                                                CairnTab.teams,
+                                              ),
+                                            ),
+                                          ),
+                                          Expanded(
+                                            child: _NavItem(
+                                              label: 'Home',
+                                              icon: Icons.home_rounded,
+                                              active:
+                                                  currentTab == CairnTab.home,
+                                              onTap: () => onSelectTab(
+                                                CairnTab.home,
+                                              ),
+                                            ),
+                                          ),
+                                          Expanded(
+                                            child: _NavItem(
+                                              label: 'Learn',
+                                              icon: Icons.auto_stories_outlined,
+                                              active:
+                                                  currentTab == CairnTab.learn,
+                                              onTap: () => onSelectTab(
+                                                CairnTab.learn,
+                                              ),
+                                            ),
+                                          ),
+                                          Expanded(
+                                            child: _NavItem(
+                                              label: 'Profile',
+                                              icon: Icons.person_outline_rounded,
+                                              active:
+                                                  currentTab == CairnTab.profile,
+                                              onTap: () => onSelectTab(
+                                                CairnTab.profile,
+                                              ),
+                                            ),
+                                          ),
                                         ],
                                       ),
-                                      borderRadius: BorderRadius.circular(
-                                        CairnRadius.floatingBar,
-                                      ),
-                                      border: Border.all(
-                                        color: CairnColors.textPrimary
-                                            .withValues(alpha: 0.15),
-                                        width: 1,
-                                      ),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.black.withValues(
-                                            alpha: 0.42,
-                                          ),
-                                          blurRadius: 24,
-                                          spreadRadius: -8,
-                                          offset: const Offset(0, 11),
-                                        ),
-                                        BoxShadow(
-                                          color: CairnColors.textPrimary
-                                              .withValues(alpha: 0.055),
-                                          blurRadius: 1,
-                                          offset: const Offset(0, -1),
-                                        ),
-                                      ],
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Expanded(
-                                          child: _NavItem(
-                                            label: 'Projects',
-                                            icon: Icons.grid_view_rounded,
-                                            active: currentTab ==
-                                                CairnTab.project,
-                                            onTap: () => onSelectTab(
-                                              CairnTab.project,
-                                            ),
-                                          ),
-                                        ),
-                                        Expanded(
-                                          child: _NavItem(
-                                            label: 'Teams',
-                                            icon: Icons.people_outline_rounded,
-                                            active:
-                                                currentTab == CairnTab.teams,
-                                            onTap: () => onSelectTab(
-                                              CairnTab.teams,
-                                            ),
-                                          ),
-                                        ),
-                                        Expanded(
-                                          child: _NavItem(
-                                            label: 'Home',
-                                            icon: Icons.home_rounded,
-                                            active:
-                                                currentTab == CairnTab.home,
-                                            onTap: () => onSelectTab(
-                                              CairnTab.home,
-                                            ),
-                                          ),
-                                        ),
-                                        Expanded(
-                                          child: _NavItem(
-                                            label: 'Learn',
-                                            icon: Icons.auto_stories_outlined,
-                                            active:
-                                                currentTab == CairnTab.learn,
-                                            onTap: () => onSelectTab(
-                                              CairnTab.learn,
-                                            ),
-                                          ),
-                                        ),
-                                        Expanded(
-                                          child: _NavItem(
-                                            label: 'Profile',
-                                            icon: Icons.person_outline_rounded,
-                                            active:
-                                                currentTab == CairnTab.profile,
-                                            onTap: () => onSelectTab(
-                                              CairnTab.profile,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
                                     ),
                                   ),
                                 ),
                               ),
                             ),
                             Positioned(
-                              left: animatedCenter - 29,
-                              top: -12,
+                              left: animatedCenter - 32,
+                              top: -16,
                               child: _FloatingNavAction(
                                 tab: currentTab,
                                 onTap: () => onSelectTab(currentTab),
@@ -197,33 +186,41 @@ class CairnBottomNav extends StatelessWidget {
   }
 }
 
-/// A broad, tangent-like recess that follows the floating active destination.
-class _ActiveNotchClipper extends CustomClipper<Path> {
-  const _ActiveNotchClipper({required this.centerX});
-
-  final double centerX;
-
-  @override
-  Path getClip(Size size) {
+/// Builds one continuous capsule with a wide, sloping cradle for the active
+/// circular button. The same path is used for clipping and the glass border.
+class _NavBarPath {
+  static Path build(Size size, double centerX) {
     const corner = 26.0;
-    const halfWidth = 48.0;
-    const depth = 40.0;
+    const halfWidth = 68.0;
+    const depth = 38.0;
 
-    final left = centerX - halfWidth;
-    final right = centerX + halfWidth;
+    final left = (centerX - halfWidth)
+        .clamp(corner, size.width - corner)
+        .toDouble();
+    final right = (centerX + halfWidth)
+        .clamp(corner, size.width - corner)
+        .toDouble();
+    final leftSpan = (centerX - left).clamp(0.0, halfWidth).toDouble();
+    final rightSpan = (right - centerX).clamp(0.0, halfWidth).toDouble();
 
     return Path()
       ..moveTo(corner, 0)
       ..lineTo(left, 0)
       ..cubicTo(
-        centerX - 39, 0,
-        centerX - 25, depth,
-        centerX, depth,
+        centerX - leftSpan * 0.72,
+        0,
+        centerX - leftSpan * 0.62,
+        depth,
+        centerX,
+        depth,
       )
       ..cubicTo(
-        centerX + 25, depth,
-        centerX + 39, 0,
-        right, 0,
+        centerX + rightSpan * 0.62,
+        depth,
+        centerX + rightSpan * 0.72,
+        0,
+        right,
+        0,
       )
       ..lineTo(size.width - corner, 0)
       ..quadraticBezierTo(size.width, 0, size.width, corner)
@@ -240,10 +237,75 @@ class _ActiveNotchClipper extends CustomClipper<Path> {
       ..quadraticBezierTo(0, 0, corner, 0)
       ..close();
   }
+}
+
+class _NavBarClipper extends CustomClipper<Path> {
+  const _NavBarClipper({required this.centerX});
+
+  final double centerX;
 
   @override
-  bool shouldReclip(covariant _ActiveNotchClipper oldClipper) =>
+  Path getClip(Size size) => _NavBarPath.build(size, centerX);
+
+  @override
+  bool shouldReclip(covariant _NavBarClipper oldClipper) =>
       oldClipper.centerX != centerX;
+}
+
+class _NavBarShadowPainter extends CustomPainter {
+  const _NavBarShadowPainter({required this.centerX});
+
+  final double centerX;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = _NavBarPath.build(size, centerX);
+    canvas.drawShadow(
+      path,
+      Colors.black.withValues(alpha: 0.34),
+      18,
+      true,
+    );
+    canvas.drawShadow(
+      path,
+      CairnColors.primary.withValues(alpha: 0.10),
+      8,
+      false,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _NavBarShadowPainter oldDelegate) =>
+      oldDelegate.centerX != centerX;
+}
+
+class _NavBarBorderPainter extends CustomPainter {
+  const _NavBarBorderPainter({required this.centerX});
+
+  final double centerX;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = _NavBarPath.build(size, centerX);
+    final border = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.15
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          CairnColors.textPrimary.withValues(alpha: 0.28),
+          CairnColors.textPrimary.withValues(alpha: 0.08),
+          CairnColors.textPrimary.withValues(alpha: 0.18),
+        ],
+      ).createShader(Offset.zero & size);
+
+    canvas.drawPath(path, border);
+  }
+
+  @override
+  bool shouldRepaint(covariant _NavBarBorderPainter oldDelegate) =>
+      oldDelegate.centerX != centerX;
 }
 
 class _NavItem extends StatelessWidget {
@@ -273,42 +335,40 @@ class _NavItem extends StatelessWidget {
               child: AnimatedContainer(
                 duration: CairnMotion.control,
                 curve: Curves.easeOutCubic,
-                alignment: active
-                    ? const Alignment(0, 0.78)
-                    : Alignment.center,
-                padding: EdgeInsets.only(top: active ? 17 : 0),
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: Colors.transparent,
                   borderRadius: BorderRadius.circular(18),
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (!active) ...[
-                      Icon(
-                        icon,
-                        size: 21,
-                        color: CairnColors.textSecondary,
+                child: active
+                    ? const SizedBox.shrink()
+                    : Column(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            icon,
+                            size: 21,
+                            color: CairnColors.textSecondary,
+                          ),
+                          const SizedBox(height: 3),
+                          AnimatedDefaultTextStyle(
+                            duration: CairnMotion.control,
+                            curve: Curves.easeOutCubic,
+                            style: CairnTypography.navLabel(active: false)
+                                .copyWith(
+                              fontSize: 10.5,
+                              height: 1.1,
+                              color: CairnColors.textSecondary,
+                            ),
+                            child: Text(
+                              label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 3),
-                      AnimatedDefaultTextStyle(
-                        duration: CairnMotion.control,
-                        curve: Curves.easeOutCubic,
-                        style: CairnTypography.navLabel(active: false).copyWith(
-                          fontSize: 10.5,
-                          height: 1.1,
-                          color: CairnColors.textSecondary,
-                        ),
-                        child: Text(
-                          label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
               ),
             ),
           ),
@@ -351,8 +411,8 @@ class _FloatingNavAction extends StatelessWidget {
           child: GestureDetector(
             onTap: onTap,
             child: Container(
-              width: 58,
-              height: 58,
+              width: 64,
+              height: 64,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: const LinearGradient(
@@ -366,24 +426,24 @@ class _FloatingNavAction extends StatelessWidget {
                   stops: [0, 0.48, 1],
                 ),
                 border: Border.all(
-                  color: CairnColors.textPrimary.withValues(alpha: 0.62),
-                  width: 1.3,
+                  color: CairnColors.textPrimary.withValues(alpha: 0.70),
+                  width: 1.4,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: CairnColors.primary.withValues(alpha: 0.34),
-                    blurRadius: 21,
-                    spreadRadius: -3,
-                    offset: const Offset(0, 6),
-                  ),
-                  const BoxShadow(
-                    color: Color(0x70000000),
-                    blurRadius: 12,
-                    spreadRadius: -5,
-                    offset: Offset(0, 8),
+                    color: CairnColors.primary.withValues(alpha: 0.40),
+                    blurRadius: 24,
+                    spreadRadius: -2,
+                    offset: const Offset(0, 7),
                   ),
                   BoxShadow(
-                    color: Colors.white.withValues(alpha: 0.24),
+                    color: Colors.black.withValues(alpha: 0.40),
+                    blurRadius: 14,
+                    spreadRadius: -5,
+                    offset: const Offset(0, 9),
+                  ),
+                  BoxShadow(
+                    color: Colors.white.withValues(alpha: 0.26),
                     blurRadius: 1,
                     offset: const Offset(0, -1),
                   ),
@@ -394,16 +454,16 @@ class _FloatingNavAction extends StatelessWidget {
                 children: [
                   Positioned(
                     top: 4,
-                    left: 9,
-                    right: 9,
+                    left: 10,
+                    right: 10,
                     child: IgnorePointer(
                       child: Container(
-                        height: 15,
+                        height: 16,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(30),
                           gradient: RadialGradient(
                             colors: [
-                              Colors.white.withValues(alpha: 0.34),
+                              Colors.white.withValues(alpha: 0.36),
                               Colors.white.withValues(alpha: 0),
                             ],
                           ),
@@ -413,7 +473,7 @@ class _FloatingNavAction extends StatelessWidget {
                   ),
                   Icon(
                     _icon,
-                    size: 26,
+                    size: 28,
                     color: CairnColors.textPrimary,
                   ),
                 ],
