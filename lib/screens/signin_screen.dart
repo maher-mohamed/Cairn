@@ -64,6 +64,8 @@ class _SigninScreenState extends State<SigninScreen> {
         await FirebaseProfileService.loadInto(
           CairnStateScope.read(context),
           user,
+          isCurrent: () =>
+              mounted && FirebaseAuth.instance.currentUser?.uid == user.uid,
         );
       }
       if (!mounted) return;
