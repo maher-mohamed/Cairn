@@ -79,7 +79,7 @@ class _TeamJoinRequestsScreenState extends State<TeamJoinRequestsScreen> {
     if (widget.teamId.isEmpty) {
       return Scaffold(
         backgroundColor: CairnColors.background,
-        body: SafeArea(
+        body: SafeArea(top: false,
           child: Column(
             children: [
               CairnTopBar.title(
@@ -127,7 +127,7 @@ class _TeamJoinRequestsScreenState extends State<TeamJoinRequestsScreen> {
 
     return Scaffold(
       backgroundColor: CairnColors.background,
-      body: SafeArea(
+      body: SafeArea(top: false,
         bottom: false,
         child: Column(
           children: [
