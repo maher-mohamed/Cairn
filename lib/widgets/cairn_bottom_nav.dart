@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/cairn_colors.dart';
+import '../theme/cairn_motion.dart';
+import '../theme/cairn_spacing.dart';
 import '../theme/cairn_typography.dart';
 import 'cairn_glass.dart';
 
 enum CairnTab { home, teams, project, learn, profile }
 
-/// A compact floating glass navigation sized for phone screens.
+/// A full-size floating glass navigation sized for everyday phone use.
 class CairnBottomNav extends StatelessWidget {
   const CairnBottomNav({
     super.key,
@@ -30,19 +32,17 @@ class CairnBottomNav extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 0, 14, 7),
+        padding: const EdgeInsets.fromLTRB(13, 0, 13, 8),
         child: SizedBox(
-          // Keep the Scaffold bottom slot intrinsic; an unconstrained Center
-          // here can expand vertically and cover the page content.
-          height: 60,
+          height: CairnSpacing.bottomNavSlotHeight,
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 520),
+              constraints: const BoxConstraints(maxWidth: 560),
               child: CairnGlassPanel(
-                padding: const EdgeInsets.all(3),
-                radius: 21,
+                padding: const EdgeInsets.all(4),
+                radius: CairnRadius.floatingBar,
                 child: SizedBox(
-                  height: 54,
+                  height: CairnSpacing.bottomNavHeight,
                   child: Row(
                     children: _items.map((item) {
                       final active = item.tab == currentTab;
@@ -55,9 +55,9 @@ class CairnBottomNav extends StatelessWidget {
                             message: item.label,
                             child: InkWell(
                               onTap: () => onSelectTab(item.tab),
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(19),
                               child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 230),
+                                duration: CairnMotion.control,
                                 curve: Curves.easeOutCubic,
                                 margin: const EdgeInsets.symmetric(
                                   horizontal: 2,
@@ -66,41 +66,49 @@ class CairnBottomNav extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   color: active
                                       ? CairnColors.primary
-                                          .withValues(alpha: 0.12)
+                                          .withValues(alpha: 0.14)
                                       : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(16),
+                                  borderRadius: BorderRadius.circular(19),
                                   border: active
                                       ? Border.all(
                                           color: CairnColors.primary
-                                              .withValues(alpha: 0.17),
-                                          width: 0.8,
+                                              .withValues(alpha: 0.22),
+                                          width: 0.9,
                                         )
                                       : null,
+                                  boxShadow: active
+                                      ? [
+                                          BoxShadow(
+                                            color: CairnColors.primary
+                                                .withValues(alpha: 0.09),
+                                            blurRadius: 16,
+                                            spreadRadius: -6,
+                                          ),
+                                        ]
+                                      : const [],
                                 ),
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     AnimatedScale(
-                                      scale: active ? 1.04 : 1,
-                                      duration:
-                                          const Duration(milliseconds: 230),
-                                      curve: Curves.easeOutCubic,
+                                      scale: active ? 1.12 : 1,
+                                      duration: CairnMotion.control,
+                                      curve: Curves.easeOutBack,
                                       child: Icon(
                                         item.icon,
-                                        size: 20,
+                                        size: 22,
                                         color: active
                                             ? CairnColors.primary
                                             : CairnColors.textSecondary,
                                       ),
                                     ),
-                                    const SizedBox(height: 2),
+                                    const SizedBox(height: 3),
                                     AnimatedDefaultTextStyle(
-                                      duration:
-                                          const Duration(milliseconds: 180),
+                                      duration: CairnMotion.fast,
                                       style: CairnTypography.navLabel(
                                         active: active,
-                                      ).copyWith(fontSize: 10.5, height: 1.1),
+                                      ).copyWith(fontSize: 11.5, height: 1.1),
                                       child: Text(
                                         item.label,
                                         maxLines: 1,
