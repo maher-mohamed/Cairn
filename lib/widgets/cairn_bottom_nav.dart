@@ -43,79 +43,79 @@ class CairnBottomNav extends StatelessWidget {
                 radius: 21,
                 child: SizedBox(
                   height: 54,
-                child: Row(
-                  children: _items.map((item) {
-                    final active = item.tab == currentTab;
-                    return Expanded(
-                      child: Semantics(
-                        button: true,
-                        selected: active,
-                        label: item.label,
-                        child: Tooltip(
-                          message: item.label,
-                          child: InkWell(
-                            onTap: () => onSelectTab(item.tab),
-                            borderRadius: BorderRadius.circular(16),
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 230),
-                              curve: Curves.easeOutCubic,
-                              margin: const EdgeInsets.symmetric(
-                                horizontal: 2,
-                                vertical: 1,
-                              ),
-                              decoration: BoxDecoration(
-                                color: active
-                                    ? CairnColors.primary
-                                        .withValues(alpha: 0.12)
-                                    : Colors.transparent,
-                                borderRadius: BorderRadius.circular(16),
-                                border: active
-                                    ? Border.all(
-                                        color: CairnColors.primary
-                                            .withValues(alpha: 0.17),
-                                        width: 0.8,
-                                      )
-                                    : null,
-                              ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  AnimatedScale(
-                                    scale: active ? 1.04 : 1,
-                                    duration:
-                                        const Duration(milliseconds: 230),
-                                    curve: Curves.easeOutCubic,
-                                    child: Icon(
-                                      item.icon,
-                                      size: 20,
-                                      color: active
-                                          ? CairnColors.primary
-                                          : CairnColors.textSecondary,
+                  child: Row(
+                    children: _items.map((item) {
+                      final active = item.tab == currentTab;
+                      return Expanded(
+                        child: Semantics(
+                          button: true,
+                          selected: active,
+                          label: item.label,
+                          child: Tooltip(
+                            message: item.label,
+                            child: InkWell(
+                              onTap: () => onSelectTab(item.tab),
+                              borderRadius: BorderRadius.circular(16),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 230),
+                                curve: Curves.easeOutCubic,
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 2,
+                                  vertical: 1,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: active
+                                      ? CairnColors.primary
+                                          .withValues(alpha: 0.12)
+                                      : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: active
+                                      ? Border.all(
+                                          color: CairnColors.primary
+                                              .withValues(alpha: 0.17),
+                                          width: 0.8,
+                                        )
+                                      : null,
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    AnimatedScale(
+                                      scale: active ? 1.04 : 1,
+                                      duration:
+                                          const Duration(milliseconds: 230),
+                                      curve: Curves.easeOutCubic,
+                                      child: Icon(
+                                        item.icon,
+                                        size: 20,
+                                        color: active
+                                            ? CairnColors.primary
+                                            : CairnColors.textSecondary,
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  AnimatedDefaultTextStyle(
-                                    duration:
-                                        const Duration(milliseconds: 180),
-                                    style: CairnTypography.navLabel(
-                                      active: active,
-                                    ).copyWith(fontSize: 10.5, height: 1.1),
-                                    child: Text(
-                                      item.label,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
+                                    const SizedBox(height: 2),
+                                    AnimatedDefaultTextStyle(
+                                      duration:
+                                          const Duration(milliseconds: 180),
+                                      style: CairnTypography.navLabel(
+                                        active: active,
+                                      ).copyWith(fontSize: 10.5, height: 1.1),
+                                      child: Text(
+                                        item.label,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                    );
-                  }).toList(),
-                ),
+                      );
+                    }).toList(),
+                  ),
                 ),
               ),
             ),
