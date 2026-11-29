@@ -24,6 +24,7 @@ class TeamsScreen extends StatefulWidget {
 class _TeamsScreenState extends State<TeamsScreen> {
   final _searchCtrl = TextEditingController();
   TeamRepository? _repository;
+  bool _showMyTeams = false;
   TeamRepository get _teamRepository => _repository ??= TeamRepository();
 
   @override
@@ -62,9 +63,25 @@ class _TeamsScreenState extends State<TeamsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Row(
+                  children: [
+                    ChoiceChip(
+                      label: const Text('Discover'),
+                      selected: !_showMyTeams,
+                      onSelected: (_) => setState(() => _showMyTeams = false),
+                    ),
+                    const SizedBox(width: 10),
+                    ChoiceChip(
+                      label: const Text('My Teams'),
+                      selected: _showMyTeams,
+                      onSelected: (_) => setState(() => _showMyTeams = true),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
                 CairnSearchField(
                   controller: _searchCtrl,
-                  hintText: 'Search open teams',
+                  hintText: _showMyTeams ? 'Search my teams' : 'Search open teams',
                   onChanged: (_) => setState(() {}),
                 ),
                 const SizedBox(height: 20),
@@ -79,7 +96,9 @@ class _TeamsScreenState extends State<TeamsScreen> {
                   )
                 else
                   StreamBuilder<List<TeamRecord>>(
-                  stream: _teamRepository.watchOpenTeams(),
+                  stream: _showMyTeams
+                      ? _teamRepository.watchMyTeams()
+                      : _teamRepository.watchOpenTeams(),
                   builder: (context, snapshot) {
                     if (snapshot.hasError) {
                       return CairnEmptyState(
@@ -104,14 +123,18 @@ class _TeamsScreenState extends State<TeamsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         CairnSectionHeader(
-                          title: '${teams.length} OPEN TEAMS',
+                          title: _showMyTeams
+                              ? '${teams.length} MY TEAMS'
+                              : '${teams.length} OPEN TEAMS',
                           actionLabel: '+ Start team',
                           onActionTap: () => Navigator.of(context)
                               .pushNamed(CairnRoutes.createTeam),
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'Browse real teams and request to join. Every request is reviewed by the team creator.',
+                          _showMyTeams
+                              ? 'All teams where you are an active member. You can belong to more than one team.'
+                              : 'Browse real teams and request to join. Every request is reviewed by the team creator.',
                           style: CairnTypography.body(
                             color: CairnColors.textSecondary,
                           ),
@@ -121,18 +144,24 @@ class _TeamsScreenState extends State<TeamsScreen> {
                           CairnEmptyState(
                             icon: Icons.groups_outlined,
                             title: _searchCtrl.text.trim().isEmpty
-                                ? 'No open teams yet'
+                                ? (_showMyTeams ? 'You have not joined a team yet' : 'No open teams yet')
                                 : 'No teams match your search',
                             description: _searchCtrl.text.trim().isEmpty
-                                ? 'Create the first team or check back when new teams are recruiting.'
+                                ? (_showMyTeams
+                                    ? 'Explore teams and request to join, or create your own team.'
+                                    : 'Create the first team or check back when new teams are recruiting.')
                                 : 'Try another team name or clear your search.',
                             actionLabel: _searchCtrl.text.trim().isEmpty
-                                ? 'Create a team'
+                                ? (_showMyTeams ? 'Discover teams' : 'Create a team')
                                 : 'Clear search',
                             onAction: () {
                               if (_searchCtrl.text.trim().isEmpty) {
-                                Navigator.of(context)
-                                    .pushNamed(CairnRoutes.createTeam);
+                                if (_showMyTeams) {
+                                  setState(() => _showMyTeams = false);
+                                } else {
+                                  Navigator.of(context)
+                                      .pushNamed(CairnRoutes.createTeam);
+                                }
                               } else {
                                 _searchCtrl.clear();
                                 setState(() {});
@@ -158,8 +187,10 @@ class _TeamsScreenState extends State<TeamsScreen> {
                                         ),
                                       ),
                                       const CairnBadge(
-                                        label: 'Recruiting',
-                                        tone: CairnBadgeTone.emerald,
+                                        label: team.isRecruiting ? 'Recruiting' : team.status,
+                                        tone: team.isRecruiting
+                                            ? CairnBadgeTone.emerald
+                                            : CairnBadgeTone.neutral,
                                       ),
                                     ],
                                   ),
