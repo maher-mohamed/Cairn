@@ -76,6 +76,7 @@ class _GlowOrb extends StatelessWidget {
 }
 
 /// Shared multi-layer glass surface used throughout Cairn.
+/// Dark frosted-glass surface with a quiet, tactile bevel.
 class CairnGlassPanel extends StatelessWidget {
   const CairnGlassPanel({
     super.key,
@@ -96,7 +97,7 @@ class CairnGlassPanel extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 26, sigmaY: 26),
+        filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
         child: Container(
           padding: padding,
           decoration: BoxDecoration(
@@ -104,97 +105,37 @@ class CairnGlassPanel extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                base.withValues(alpha: 0.62),
-                CairnColors.surface.withValues(alpha: 0.38),
-                CairnColors.surface.withValues(alpha: 0.54),
-                base.withValues(alpha: 0.30),
+                base.withValues(alpha: 0.76),
+                CairnColors.surface.withValues(alpha: 0.64),
+                CairnColors.background.withValues(alpha: 0.78),
               ],
-              stops: const [0, 0.34, 0.72, 1],
             ),
             borderRadius: BorderRadius.circular(radius),
             border: Border.all(
-              color: CairnColors.textPrimary.withValues(alpha: 0.20),
+              color: CairnColors.textPrimary.withValues(alpha: 0.14),
               width: 1,
             ),
             boxShadow: [
               BoxShadow(
-                color: CairnColors.primary.withValues(alpha: 0.10),
-                blurRadius: 34,
-                spreadRadius: -10,
-                offset: const Offset(0, 14),
-              ),
-              const BoxShadow(
-                color: Color(0x66000000),
-                blurRadius: 28,
+                color: Colors.black.withValues(alpha: 0.32),
+                blurRadius: 24,
                 spreadRadius: -8,
-                offset: Offset(0, 16),
+                offset: const Offset(0, 12),
               ),
               BoxShadow(
-                color: CairnColors.textPrimary.withValues(alpha: 0.035),
-                blurRadius: 2,
-                spreadRadius: 0,
+                color: CairnColors.primary.withValues(alpha: 0.045),
+                blurRadius: 22,
+                spreadRadius: -10,
+                offset: const Offset(0, 3),
+              ),
+              BoxShadow(
+                color: CairnColors.textPrimary.withValues(alpha: 0.045),
+                blurRadius: 1,
                 offset: const Offset(0, -1),
               ),
             ],
           ),
-          child: Stack(
-            fit: StackFit.passthrough,
-            children: [
-              child,
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                child: IgnorePointer(
-                  child: Container(
-                    height: 2,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          Colors.transparent,
-                          CairnColors.textPrimary.withValues(alpha: 0.30),
-                          CairnColors.primary.withValues(alpha: 0.22),
-                          CairnColors.textPrimary.withValues(alpha: 0.08),
-                          Colors.transparent,
-                        ],
-                        stops: const [0, 0.18, 0.5, 0.82, 1],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                top: -34,
-                left: 18,
-                right: 18,
-                child: IgnorePointer(
-                  child: Container(
-                    height: 46,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(100),
-                      gradient: RadialGradient(
-                        colors: [
-                          CairnColors.textPrimary.withValues(alpha: 0.075),
-                          CairnColors.textPrimary.withValues(alpha: 0),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                bottom: 0,
-                left: 20,
-                right: 20,
-                child: IgnorePointer(
-                  child: Container(
-                    height: 1,
-                    color: CairnColors.textPrimary.withValues(alpha: 0.07),
-                  ),
-                ),
-              ),
-            ],
-          ),
+          child: child,
         ),
       ),
     );
