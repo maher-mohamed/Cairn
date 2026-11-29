@@ -4,6 +4,7 @@ import 'dart:ui' show ImageFilter;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/cairn_colors.dart';
+import '../theme/cairn_motion.dart';
 import '../theme/cairn_spacing.dart';
 import '../theme/cairn_typography.dart';
 
@@ -44,7 +45,7 @@ class CairnCard extends StatelessWidget {
     final box = ClipRRect(
       borderRadius: BorderRadius.circular(CairnRadius.card),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
         child: Container(
           width: double.infinity,
           padding: padding,
@@ -201,7 +202,7 @@ class CairnProgressBar extends StatelessWidget {
         ),
         alignment: Alignment.centerLeft,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 520),
+          duration: CairnMotion.reveal,
           curve: Curves.easeOutCubic,
           height: height,
           width: constraints.maxWidth * clamped,
