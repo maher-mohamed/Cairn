@@ -77,7 +77,7 @@ abstract final class CairnTypography {
       _serif(size: 17, weight: FontWeight.w700, color: color, height: 1.28);
 
   static TextStyle subtitle({Color color = CairnColors.textPrimary}) =>
-      _sans(size: 15, weight: FontWeight.w650, color: color, height: 1.3);
+      _sans(size: 15, weight: FontWeight.w600, color: color, height: 1.3);
 
   // Product UI styles use sans-serif for faster scanning and cleaner density.
   static TextStyle bodyLarge({Color color = CairnColors.textPrimary}) =>
@@ -90,7 +90,7 @@ abstract final class CairnTypography {
       _sans(size: 11.5, weight: FontWeight.w500, color: color, height: 1.35);
 
   static TextStyle button({Color color = CairnColors.onPrimary}) =>
-      _sans(size: 14, weight: FontWeight.w650, color: color, height: 1.15);
+      _sans(size: 14, weight: FontWeight.w600, color: color, height: 1.15);
 
   static TextStyle sectionHeader({Color color = CairnColors.textSecondary}) =>
       _sans(
@@ -102,13 +102,13 @@ abstract final class CairnTypography {
       );
 
   static TextStyle badge({Color color = CairnColors.emeraldBadgeText}) =>
-      _sans(size: 10.5, weight: FontWeight.w650, color: color, height: 1.15);
+      _sans(size: 10.5, weight: FontWeight.w600, color: color, height: 1.15);
 
   static TextStyle navLabel({
     required bool active,
   }) => _sans(
     size: 10.5,
-    weight: active ? FontWeight.w650 : FontWeight.w500,
+    weight: active ? FontWeight.w600 : FontWeight.w500,
     color: active ? CairnColors.primary : CairnColors.textSecondary,
     height: 1.15,
   );
