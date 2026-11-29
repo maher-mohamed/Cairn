@@ -107,6 +107,17 @@ Immutable brief snapshot:
 - `dependencyIds`
 - `requirementIds`
 - `createdAt`, `updatedAt`, `completedAt`
+- `assignmentHistory` (append-only events or subcollection): assignee changes, due-date changes, blockers, dependency state, and actor/timestamp/reason
+
+### `projects/{projectId}/taskEvents/{eventId}`
+
+Append-only responsibility evidence:
+- `taskId`, `actorId`, `memberId`
+- `eventType` (assigned, reassigned, started, blocked, unblocked, status_changed, completed, due_date_changed, accepted)
+- `fromValue`, `toValue`, `reason`
+- `createdAt`
+
+These events provide context for fair individual attribution. Do not infer neglect solely from a stale task status.
 
 ### `projects/{projectId}/messages/{messageId}`
 
@@ -139,13 +150,29 @@ Immutable brief snapshot:
 
 Server-managed evaluation:
 - `teamAssessment`
-- `individualAssessments`
+- `individualAssessmentCount`
 - `evidenceIds`
 - `rubricVersion`
 - `modelVersion`
 - `confidence`
 - `status`
 - `createdAt`
+
+Store each person's result in a separate document:
+`projects/{projectId}/evaluations/{evaluationId}/individualAssessments/{uid}`
+
+Each individual assessment includes:
+- `memberId`
+- `overallContribution` and dimension-level results (delivery/reliability, work quality, collaboration, communication/reviews)
+- `responsibilitySnapshot` (assigned work, ownership changes, due dates, blockers, and dependencies considered)
+- `evidenceIds`
+- `rationaleByDimension`
+- `confidence`, `rubricVersion`, `modelVersion`
+- `appealStatus`, `createdAt`
+
+Individual assessment documents are readable by the assessed user and authorized review roles only. Other team members must not read a peer's private assessment. Team members may read the team assessment.
+
+Append per-user contribution history at `users/{uid}/contributionHistory/{recordId}`, containing project/team references, assessment reference, dimension summaries, and timestamp. The backend alone writes this derived history. Do not collapse it into an opaque lifetime score.
 
 Clients must not write or modify evaluation results.
 
@@ -162,7 +189,9 @@ Clients must not write or modify evaluation results.
 | Brief/project/task | Team members | Creator/member within role and state rules |
 | Chat messages | Team members | Team members; assistant service writes its own replies |
 | Submission | Team members | Authorized team member before/after deadline per policy |
-| Evaluation | Team members; user sees their individual assessment | Trusted backend only |
+| Team evaluation | Team members | Trusted backend only |
+| Individual assessment | Assessed user and authorized review roles only | Trusted backend only |
+| Contribution history | Owner; authorized review roles | Trusted backend only |
 
 ## Required transaction boundaries
 
@@ -170,7 +199,7 @@ Clients must not write or modify evaluation results.
 2. **Start project:** verify creator, team readiness, minimum member count, and no existing active project; create project-generation job and snapshot member profile versions.
 3. **Lock brief:** store immutable brief version, deadline, and requirements; transition team/project state atomically.
 4. **Submit project:** enforce one authoritative submission state and record server timestamp for deadline evaluation.
-5. **Apply evaluation:** verify evaluation job/version, write team and individual results, append skill-evidence events, then update current verified skill summaries.
+5. **Apply evaluation:** verify evaluation job/version, write team result and separately authorized individual assessments, append skill-evidence and contribution-history events, then update current verified skill summaries. A member's missed work must never modify another member's individual record.
 
 ## Migration notes
 
