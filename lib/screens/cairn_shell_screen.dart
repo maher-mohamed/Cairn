@@ -43,6 +43,7 @@ class _CairnShellScreenState extends State<CairnShellScreen> {
 
     return Scaffold(
       backgroundColor: CairnColors.background,
+      extendBody: true,
       body: CairnAmbientBackground(
         child: SafeArea(
           top: false,
@@ -50,20 +51,20 @@ class _CairnShellScreenState extends State<CairnShellScreen> {
           child: AnimatedSwitcher(
             duration: CairnMotion.page,
             reverseDuration: CairnMotion.control,
-            switchInCurve: Curves.easeOutCubic,
-            switchOutCurve: Curves.easeInCubic,
+            switchInCurve: Curves.easeOutQuart,
+            switchOutCurve: Curves.easeInQuart,
             transitionBuilder: (child, animation) {
               final eased = CurvedAnimation(
                 parent: animation,
-                curve: Curves.easeOutCubic,
-                reverseCurve: Curves.easeInCubic,
+                curve: Curves.easeOutQuart,
+                reverseCurve: Curves.easeInQuart,
               );
               final slide = Tween<Offset>(
-                begin: const Offset(0, 0.035),
+                begin: const Offset(0, 0.025),
                 end: Offset.zero,
               ).animate(eased);
               final scale = Tween<double>(
-                begin: 0.985,
+                begin: 0.975,
                 end: 1,
               ).animate(eased);
               return FadeTransition(
