@@ -50,6 +50,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Create your account'), findsOneWidget);
 
+      await tester.ensureVisible(
+        find.textContaining('I agree to the Terms'),
+      );
       await tester.tap(find.textContaining('I agree to the Terms'));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Create account').last);
