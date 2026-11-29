@@ -36,7 +36,7 @@ class AcademyScreen extends StatelessWidget {
           child: Column(
             children: [
               CairnTopBar.title(
-                title: 'Academy',
+                title: 'Academy dashboard',
                 showBack: true,
                 hasUnreadNotifications: state.hasUnreadNotifications,
                 onBellTap: () =>
