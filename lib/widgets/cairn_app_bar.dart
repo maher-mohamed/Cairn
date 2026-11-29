@@ -139,11 +139,11 @@ class _BarAction extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             borderRadius: BorderRadius.circular(13),
-            child: const SizedBox(
+            child: SizedBox(
               width: 40,
               height: 40,
               child: Icon(
-                Icons.chevron_left_rounded,
+                icon,
                 size: 23,
                 color: CairnColors.textPrimary,
               ),
