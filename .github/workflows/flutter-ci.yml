@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   analyze-and-test:
-    name: Analyze and test
+    name: Analyze, rules test and build
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -30,16 +30,36 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Show toolchain
-        run: flutter --version
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
 
-      - name: Install dependencies
+      - name: Set up Java for Firestore Emulator
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Show toolchain
+        run: |
+          flutter --version
+          node --version
+          java -version
+
+      - name: Install Flutter dependencies
         run: flutter pub get
+
+      - name: Install Firestore rules test dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Test Firestore security rules in emulator
+        run: npx --yes firebase-tools@14.12.0 emulators:exec --project demo-cairn-rules --only firestore "npm test"
 
       - name: Analyze
         run: flutter analyze
 
-      - name: Run tests
+      - name: Run Flutter tests
         run: flutter test --reporter expanded
 
       - name: Build Android debug APK
