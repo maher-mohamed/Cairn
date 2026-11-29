@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 import '../data/cairn_demo_data.dart';
 import '../navigation/cairn_routes.dart';
@@ -32,6 +35,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
   final _customSkillCtrl = TextEditingController();
   final _customTrackCtrl = TextEditingController();
   String? _selectedTrackForSkill;
+  bool _isSaving = false;
 
   static const _suggestedSkills = <String>[
     'Docker',
@@ -75,6 +79,61 @@ class _SkillsScreenState extends State<SkillsScreen> {
     if (existing.isEmpty) state.toggleTrack(text);
     setState(() => _selectedTrackForSkill = existing.isEmpty ? text : existing);
     _customTrackCtrl.clear();
+  }
+
+  Future<bool> _persistProfile(CairnAppState state) async {
+    if (Firebase.apps.isEmpty) return true;
+
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return true;
+    if (_isSaving) return false;
+
+    setState(() => _isSaving = true);
+
+    try {
+      await FirebaseFirestore.instance.collection('users').doc(user.uid).set(
+        {
+          'interests': state.selectedTracks.toList()..sort(),
+          'skills': state.skills
+              .map(
+                (skill) => {
+                  'name': skill.name,
+                  'level': skill.level,
+                  'track': skill.track,
+                  'source': 'self_reported',
+                },
+              )
+              .toList(),
+          'updatedAt': FieldValue.serverTimestamp(),
+        },
+        SetOptions(merge: true),
+      );
+      return true;
+    } on FirebaseException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Could not save your skills: ${e.message ?? e.code}',
+            ),
+          ),
+        );
+      }
+      return false;
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not save your profile. Please try again.'),
+          ),
+        );
+      }
+      return false;
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
+    }
   }
 
   CairnBadgeTone _toneForLevel(int level) {
@@ -447,38 +506,55 @@ class _SkillsScreenState extends State<SkillsScreen> {
                     if (widget.isOnboarding) ...[
                       CairnPrimaryButton(
                         label: 'Continue',
-                        onPressed: () =>
-                            Navigator.of(context).pushNamedAndRemoveUntil(
-                          CairnRoutes.shell,
-                          (route) => false,
-                        ),
+                        onPressed: _isSaving
+                            ? null
+                            : () async {
+                                if (!await _persistProfile(state) || !mounted) {
+                                  return;
+                                }
+                                Navigator.of(context).pushNamedAndRemoveUntil(
+                                  CairnRoutes.shell,
+                                  (route) => false,
+                                );
+                              },
                       ),
                       const SizedBox(height: 12),
                       CairnSecondaryButton(
                         label: 'Skip for now',
-                        onPressed: () =>
-                            Navigator.of(context).pushNamedAndRemoveUntil(
-                          CairnRoutes.shell,
-                          (route) => false,
-                        ),
+                        onPressed: _isSaving
+                            ? null
+                            : () async {
+                                if (!await _persistProfile(state) || !mounted) {
+                                  return;
+                                }
+                                Navigator.of(context).pushNamedAndRemoveUntil(
+                                  CairnRoutes.shell,
+                                  (route) => false,
+                                );
+                              },
                       ),
                     ] else
                       CairnPrimaryButton(
                         label: 'Save & view Insights',
-                        onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'Skills updated! Insights & team matches refreshed.',
-                              ),
-                            ),
-                          );
-                          Navigator.of(context).pushNamedAndRemoveUntil(
-                            CairnRoutes.shell,
-                            (r) => false,
-                            arguments: CairnTab.learn,
-                          );
-                        },
+                        onPressed: _isSaving
+                            ? null
+                            : () async {
+                                if (!await _persistProfile(state) || !mounted) {
+                                  return;
+                                }
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                      'Skills updated! Insights & team matches refreshed.',
+                                    ),
+                                  ),
+                                );
+                                Navigator.of(context).pushNamedAndRemoveUntil(
+                                  CairnRoutes.shell,
+                                  (r) => false,
+                                  arguments: CairnTab.learn,
+                                );
+                              },
                       ),
                   ],
                 ),
