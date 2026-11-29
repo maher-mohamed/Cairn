@@ -5,6 +5,7 @@ import 'package:firebase_core/firebase_core.dart';
 
 import 'firebase_options.dart';
 import 'data/cairn_demo_data.dart';
+import 'models/team_record.dart';
 import 'navigation/cairn_routes.dart';
 import 'screens/academy_screen.dart';
 import 'screens/auth_state_gate.dart';
@@ -126,8 +127,8 @@ class _CairnAppState extends State<CairnApp> {
           builder: (_) => CairnShellScreen(initialTab: tab),
         );
       case CairnRoutes.teamDetail:
-        final team = settings.arguments is TeamItem
-            ? settings.arguments as TeamItem
+        final team = settings.arguments is TeamRecord
+            ? settings.arguments as TeamRecord
             : null;
         return MaterialPageRoute(
           builder: (_) => TeamDetailScreen(team: team),
@@ -175,8 +176,10 @@ class _CairnAppState extends State<CairnApp> {
       case CairnRoutes.signedOut:
         return MaterialPageRoute(builder: (_) => const SignedOutScreen());
       case CairnRoutes.joinRequests:
+        final teamId =
+            settings.arguments is String ? settings.arguments as String : '';
         return MaterialPageRoute(
-          builder: (_) => const TeamJoinRequestsScreen(),
+          builder: (_) => TeamJoinRequestsScreen(teamId: teamId),
         );
       case CairnRoutes.deadlineMissed:
         return MaterialPageRoute(builder: (_) => const DeadlineMissedScreen());
