@@ -31,7 +31,7 @@ class TeamRepository {
 
   /// Public recruiting directory. Team membership is fetched separately.
   Stream<List<TeamRecord>> watchOpenTeams({int limit = 50}) {
-    final safeLimit = limit.clamp(1, 100);
+    final safeLimit = limit.clamp(1, 100).toInt();
     return _teams
         .where('status', isEqualTo: 'recruiting')
         .limit(safeLimit)
