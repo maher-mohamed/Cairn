@@ -93,14 +93,14 @@ class CairnGlassPanel extends StatelessWidget {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  (tint ?? CairnColors.surfaceElevated).withValues(alpha: 0.82),
-                  CairnColors.surface.withValues(alpha: 0.68),
-                  CairnColors.surface.withValues(alpha: 0.86),
+                  (tint ?? CairnColors.surfaceElevated).withValues(alpha: 0.72),
+                  CairnColors.surface.withValues(alpha: 0.52),
+                  CairnColors.surface.withValues(alpha: 0.72),
                 ],
               ),
               borderRadius: BorderRadius.circular(radius),
               border: Border.all(
-                color: CairnColors.textPrimary.withValues(alpha: 0.105),
+                color: CairnColors.textPrimary.withValues(alpha: 0.14),
               ),
               boxShadow: [
                 BoxShadow(
