@@ -45,7 +45,7 @@ class CairnCard extends StatelessWidget {
     final box = ClipRRect(
       borderRadius: BorderRadius.circular(CairnRadius.card),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
         child: Container(
           width: double.infinity,
           padding: padding,
@@ -54,70 +54,34 @@ class CairnCard extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                bg.withValues(alpha: 0.68),
-                bg.withValues(alpha: 0.52),
+                bg.withValues(alpha: 0.78),
+                bg.withValues(alpha: 0.64),
                 Color.lerp(bg, Colors.black, 0.08)!
-                    .withValues(alpha: 0.70),
+                    .withValues(alpha: 0.78),
               ],
             ),
             borderRadius: BorderRadius.circular(CairnRadius.card),
             border: Border.all(
-              color: Color.lerp(border, CairnColors.textPrimary, 0.28)!
-                  .withValues(alpha: 0.92),
+              color: Color.lerp(border, CairnColors.textPrimary, 0.20)!
+                  .withValues(alpha: 0.88),
               width: 1,
             ),
             boxShadow: [
               BoxShadow(
-                color: CairnColors.primary.withValues(alpha: 0.055),
-                blurRadius: 26,
+                color: CairnColors.primary.withValues(alpha: 0.035),
+                blurRadius: 22,
                 spreadRadius: -10,
-                offset: const Offset(0, 12),
+                offset: const Offset(0, 10),
               ),
               const BoxShadow(
                 color: Color(0x44000000),
-                blurRadius: 24,
+                blurRadius: 22,
                 spreadRadius: -7,
-                offset: Offset(0, 14),
+                offset: Offset(0, 12),
               ),
             ],
           ),
-          child: Stack(
-            fit: StackFit.passthrough,
-            children: [
-              child,
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                child: IgnorePointer(
-                  child: Container(
-                    height: 1.5,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          Colors.transparent,
-                          CairnColors.textPrimary.withValues(alpha: 0.26),
-                          CairnColors.primary.withValues(alpha: 0.18),
-                          Colors.transparent,
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                bottom: 0,
-                left: 18,
-                right: 18,
-                child: IgnorePointer(
-                  child: Container(
-                    height: 1,
-                    color: CairnColors.textPrimary.withValues(alpha: 0.075),
-                  ),
-                ),
-              ),
-            ],
-          ),
+          child: child,
         ),
       ),
     );
