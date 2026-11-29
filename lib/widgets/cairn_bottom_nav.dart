@@ -48,7 +48,7 @@ class CairnBottomNav extends StatelessWidget {
                   return TweenAnimationBuilder<double>(
                     tween: Tween<double>(end: selectedCenter),
                     duration: const Duration(milliseconds: 420),
-                    curve: Curves.easeInOutCubicEmphasized,
+                    curve: Curves.easeInOutCubic,
                     builder: (context, animatedCenter, _) {
                       return SizedBox(
                         height: CairnSpacing.bottomNavSlotHeight,
