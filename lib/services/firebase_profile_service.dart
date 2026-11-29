@@ -7,20 +7,27 @@ import '../state/cairn_app_state.dart';
 class FirebaseProfileService {
   FirebaseProfileService._();
 
-  static Future<void> loadInto(CairnAppState state, User user) async {
-    state.updateProfile(
-      name: user.displayName,
-      email: user.email,
-    );
+  /// Loads profile data only while [isCurrent] confirms this is still the
+  /// active authentication event. No state is mutated before the async read
+  /// completes, preventing an older account request from overwriting a newer
+  /// session.
+  static Future<void> loadInto(
+    CairnAppState state,
+    User user, {
+    bool Function()? isCurrent,
+  }) async {
+    bool sessionIsCurrent() => isCurrent?.call() ?? true;
 
     try {
-      final snapshot = await FirebaseFirestore.instance
-          .collection('users')
-          .doc(user.uid)
-          .get()
-          .timeout(const Duration(seconds: 5));
+      final userRef =
+          FirebaseFirestore.instance.collection('users').doc(user.uid);
+      final snapshot =
+          await userRef.get().timeout(const Duration(seconds: 5));
+
+      if (!sessionIsCurrent()) return;
+
       if (!snapshot.exists) {
-        await FirebaseFirestore.instance.collection('users').doc(user.uid).set(
+        await userRef.set(
           {
             'uid': user.uid,
             'name': user.displayName ?? '',
@@ -33,23 +40,28 @@ class FirebaseProfileService {
           },
           SetOptions(merge: true),
         );
+
+        if (!sessionIsCurrent()) return;
+        state.updateProfile(name: user.displayName, email: user.email);
         return;
       }
 
       final profile = snapshot.data();
-      if (profile == null) return;
+      if (!sessionIsCurrent()) return;
 
-      final savedName = profile['name'];
       state.updateProfile(
-        name: savedName is String ? savedName : user.displayName,
-        email: profile['email'] is String
-            ? profile['email'] as String
+        name: profile?['name'] is String
+            ? profile!['name'] as String
+            : user.displayName,
+        email: profile?['email'] is String
+            ? profile!['email'] as String
             : user.email,
       );
 
-      final interests = profile['interests'];
+      final interests = profile?['interests'];
       if (interests is List) {
         for (final interest in interests) {
+          if (!sessionIsCurrent()) return;
           if (interest is String &&
               !state.selectedTracks.contains(interest)) {
             state.toggleTrack(interest);
@@ -57,9 +69,10 @@ class FirebaseProfileService {
         }
       }
 
-      final skills = profile['skills'];
+      final skills = profile?['skills'];
       if (skills is List) {
         for (final item in skills) {
+          if (!sessionIsCurrent()) return;
           if (item is Map) {
             final name = item['name'];
             final level = item['level'];
@@ -75,7 +88,11 @@ class FirebaseProfileService {
         }
       }
     } catch (_) {
-      // A temporary profile-read failure must not prevent authentication.
+      // Authentication remains available during a temporary profile outage.
+      // Apply only the Firebase Auth identity as a safe fallback.
+      if (sessionIsCurrent()) {
+        state.updateProfile(name: user.displayName, email: user.email);
+      }
     }
   }
 
