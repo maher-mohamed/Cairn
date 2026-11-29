@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/team_record.dart';
 import '../navigation/cairn_routes.dart';
+import '../repositories/team_repository.dart';
 import '../state/cairn_app_state.dart';
 import '../theme/cairn_colors.dart';
 import '../theme/cairn_spacing.dart';
@@ -21,8 +23,36 @@ class CreateTeamScreen extends StatefulWidget {
 }
 
 class _CreateTeamScreenState extends State<CreateTeamScreen> {
-  final _nameCtrl = TextEditingController(text: 'Inventory pulse');
+  final _nameCtrl = TextEditingController();
+  final _teamRepository = TeamRepository();
   int _teamSize = 4;
+  bool _isCreating = false;
+
+  Future<void> _createTeam() async {
+    if (_isCreating) return;
+    setState(() => _isCreating = true);
+    try {
+      final TeamRecord team = await _teamRepository.createTeam(
+        name: _nameCtrl.text,
+        maxMembers: _teamSize,
+      );
+      if (!mounted) return;
+      Navigator.of(context).pushNamed(
+        CairnRoutes.teamDetail,
+        arguments: team,
+      );
+    } catch (error) {
+      if (!mounted) return;
+      final message = error.toString().contains('3 to 48 characters')
+          ? 'Team name must be between 3 and 48 characters.'
+          : 'The team could not be created. Check your connection and try again.';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message)),
+      );
+    } finally {
+      if (mounted) setState(() => _isCreating = false);
+    }
+  }
 
 
   @override
@@ -192,22 +222,15 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
                     ),
                     const SizedBox(height: 24),
                     CairnPrimaryButton(
-                      label: 'Create recruiting team',
+                      label: _isCreating
+                          ? 'Creating team...'
+                          : 'Create recruiting team',
                       leading: const Icon(
                         Icons.group_add_outlined,
                         size: 18,
                         color: CairnColors.onPrimary,
                       ),
-                      onPressed: () {
-                        final team = state.createTeam(
-                          name: _nameCtrl.text,
-                          size: _teamSize,
-                        );
-                        Navigator.of(context).pushNamed(
-                          CairnRoutes.teamDetail,
-                          arguments: team,
-                        );
-                      },
+                      onPressed: _isCreating ? null : _createTeam,
                     ),
                   ],
                 ),
