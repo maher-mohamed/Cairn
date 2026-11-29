@@ -176,7 +176,7 @@ class CairnBottomNav extends StatelessWidget {
                             ),
                             Positioned(
                               left: animatedCenter - 29,
-                              top: -7,
+                              top: -12,
                               child: _FloatingNavAction(
                                 tab: currentTab,
                                 onTap: () => onSelectTab(currentTab),
@@ -206,8 +206,9 @@ class _ActiveNotchClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
     const corner = 26.0;
-    const halfWidth = 52.0;
-    const depth = 29.0;
+    const halfWidth = 48.0;
+    const depth = 40.0;
+
     final left = centerX - halfWidth;
     final right = centerX + halfWidth;
 
@@ -215,21 +216,23 @@ class _ActiveNotchClipper extends CustomClipper<Path> {
       ..moveTo(corner, 0)
       ..lineTo(left, 0)
       ..cubicTo(
-        centerX - 35, 0,
-        centerX - 35, depth,
+        centerX - 39, 0,
+        centerX - 25, depth,
         centerX, depth,
       )
       ..cubicTo(
-        centerX + 35, depth,
-        centerX + 35, 0,
+        centerX + 25, depth,
+        centerX + 39, 0,
         right, 0,
       )
       ..lineTo(size.width - corner, 0)
       ..quadraticBezierTo(size.width, 0, size.width, corner)
       ..lineTo(size.width, size.height - corner)
       ..quadraticBezierTo(
-        size.width, size.height,
-        size.width - corner, size.height,
+        size.width,
+        size.height,
+        size.width - corner,
+        size.height,
       )
       ..lineTo(corner, size.height)
       ..quadraticBezierTo(0, size.height, 0, size.height - corner)
