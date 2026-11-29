@@ -8,7 +8,6 @@ import '../theme/cairn_colors.dart';
 import '../theme/cairn_spacing.dart';
 import '../theme/cairn_typography.dart';
 import '../widgets/cairn_app_bar.dart';
-import '../widgets/cairn_bottom_nav.dart';
 import '../widgets/cairn_cards.dart';
 import '../widgets/cairn_inputs.dart';
 import 'empty_state_screen.dart';
