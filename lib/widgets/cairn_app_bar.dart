@@ -5,7 +5,7 @@ import '../theme/cairn_spacing.dart';
 import '../theme/cairn_typography.dart';
 import 'cairn_logo.dart';
 
-/// Minimal edge-to-edge header that visually merges into the page background.
+/// Clean edge-to-edge Cairn header with quiet, consistent actions.
 class CairnTopBar extends StatelessWidget {
   const CairnTopBar.brand({
     super.key,
@@ -40,27 +40,27 @@ class CairnTopBar extends StatelessWidget {
     final canPop = showBack && Navigator.of(context).canPop();
     final topInset = MediaQuery.paddingOf(context).top;
     final compact = MediaQuery.sizeOf(context).width < 360;
-    final logoSize = compact ? 22.0 : 24.0;
-    final titleSize = compact ? 18.0 : 19.0;
+    final logoSize = compact ? 23.0 : 25.0;
+    final titleSize = compact ? 18.0 : 20.0;
 
     return SizedBox(
       height: CairnSpacing.appBarHeight + topInset,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(16, topInset, 16, 0),
+        padding: EdgeInsets.fromLTRB(20, topInset + 4, 20, 0),
         child: Row(
           children: [
             if (showBack && canPop) ...[
               _BarAction(
-                icon: Icons.chevron_left_rounded,
+                icon: Icons.arrow_back_rounded,
                 onTap: onBack ?? () => Navigator.of(context).maybePop(),
                 tooltip: 'Back',
               ),
-              const SizedBox(width: 9),
+              const SizedBox(width: 12),
             ],
             if (title == null) ...[
               if (centerBrand && !canPop) const Spacer(),
               CairnLogo(size: logoSize, showGlow: false),
-              const SizedBox(width: 9),
+              const SizedBox(width: 10),
               Text(
                 'Cairn',
                 style: CairnTypography.brandTitle(size: titleSize),
@@ -72,10 +72,9 @@ class CairnTopBar extends StatelessWidget {
                   title!,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: CairnTypography.title(
-                    color: CairnColors.textPrimary,
-                  ).copyWith(
+                  style: CairnTypography.title().copyWith(
                     fontSize: titleSize,
+                    fontWeight: FontWeight.w700,
                     height: 1.15,
                   ),
                 ),
@@ -110,16 +109,22 @@ class _BarAction extends StatelessWidget {
   Widget build(BuildContext context) => Tooltip(
         message: tooltip,
         child: Material(
-          color: Colors.transparent,
+          color: CairnColors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(
+              color: Colors.white.withValues(alpha: 0.07),
+            ),
+          ),
           child: InkWell(
             onTap: onTap,
-            borderRadius: BorderRadius.circular(13),
+            borderRadius: BorderRadius.circular(14),
             child: SizedBox(
-              width: 40,
-              height: 40,
+              width: 42,
+              height: 42,
               child: Icon(
                 icon,
-                size: 23,
+                size: 20,
                 color: CairnColors.textPrimary,
               ),
             ),
@@ -138,16 +143,21 @@ class _BellButton extends StatelessWidget {
   Widget build(BuildContext context) => Tooltip(
         message: 'Notifications',
         child: Material(
-          color: Colors.transparent,
+          color: CairnColors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(
+              color: Colors.white.withValues(alpha: 0.07),
+            ),
+          ),
           child: InkWell(
             onTap: onTap,
-            borderRadius: BorderRadius.circular(13),
+            borderRadius: BorderRadius.circular(14),
             child: SizedBox(
-              width: 40,
-              height: 40,
+              width: 42,
+              height: 42,
               child: Stack(
                 alignment: Alignment.center,
-                clipBehavior: Clip.none,
                 children: [
                   const Icon(
                     Icons.notifications_none_rounded,
@@ -156,8 +166,8 @@ class _BellButton extends StatelessWidget {
                   ),
                   if (hasUnread)
                     Positioned(
-                      right: 9,
-                      top: 8,
+                      right: 10,
+                      top: 9,
                       child: Container(
                         width: 6,
                         height: 6,
