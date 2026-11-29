@@ -290,12 +290,12 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                                     ),
                                   )
                                 else if (isMember)
-                                  const CairnPrimaryButton(
+                                  CairnPrimaryButton(
                                     label: 'You are a team member',
                                     onPressed: null,
                                   )
                                 else if (hasPendingRequest)
-                                  const CairnPrimaryButton(
+                                  CairnPrimaryButton(
                                     label: 'Request pending approval',
                                     onPressed: null,
                                   )
