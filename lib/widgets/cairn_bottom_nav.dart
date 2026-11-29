@@ -176,7 +176,7 @@ class CairnBottomNav extends StatelessWidget {
                             ),
                             Positioned(
                               left: animatedCenter - 29,
-                              top: 0,
+                              top: -7,
                               child: _FloatingNavAction(
                                 tab: currentTab,
                                 onTap: () => onSelectTab(currentTab),
@@ -206,24 +206,23 @@ class _ActiveNotchClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
     const corner = 26.0;
-    const halfWidth = 35.0;
-    const shoulder = 3.0;
-    const depth = 24.0;
+    const halfWidth = 52.0;
+    const depth = 29.0;
     final left = centerX - halfWidth;
     final right = centerX + halfWidth;
 
     return Path()
       ..moveTo(corner, 0)
-      ..lineTo(left - shoulder, 0)
+      ..lineTo(left, 0)
       ..cubicTo(
-        left + 2, 0,
-        left + 4, depth,
+        centerX - 35, 0,
+        centerX - 35, depth,
         centerX, depth,
       )
       ..cubicTo(
-        right - 4, depth,
-        right - 2, 0,
-        right + shoulder, 0,
+        centerX + 35, depth,
+        centerX + 35, 0,
+        right, 0,
       )
       ..lineTo(size.width - corner, 0)
       ..quadraticBezierTo(size.width, 0, size.width, corner)
@@ -290,23 +289,21 @@ class _NavItem extends StatelessWidget {
                         color: CairnColors.textSecondary,
                       ),
                       const SizedBox(height: 3),
+                      AnimatedDefaultTextStyle(
+                        duration: CairnMotion.control,
+                        curve: Curves.easeOutCubic,
+                        style: CairnTypography.navLabel(active: false).copyWith(
+                          fontSize: 10.5,
+                          height: 1.1,
+                          color: CairnColors.textSecondary,
+                        ),
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
                     ],
-                    AnimatedDefaultTextStyle(
-                      duration: CairnMotion.control,
-                      curve: Curves.easeOutCubic,
-                      style: CairnTypography.navLabel(active: active).copyWith(
-                        fontSize: 10.5,
-                        height: 1.1,
-                        color: active
-                            ? CairnColors.primary
-                            : CairnColors.textSecondary,
-                      ),
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
                   ],
                 ),
               ),
