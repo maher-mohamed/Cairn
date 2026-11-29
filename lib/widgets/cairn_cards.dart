@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -40,32 +41,41 @@ class CairnCard extends StatelessWidget {
         ),
     };
 
-    final box = Container(
-      width: double.infinity,
-      padding: padding,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color.lerp(bg, CairnColors.textPrimary, 0.035)!,
-            bg,
-            Color.lerp(bg, Colors.black, 0.08)!,
-          ],
-        ),
-        borderRadius: BorderRadius.circular(CairnRadius.card),
-        border: Border.all(
-          color: Color.lerp(border, CairnColors.textPrimary, 0.08)!,
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x26000000),
-            blurRadius: 18,
-            offset: Offset(0, 8),
+    final box = ClipRRect(
+      borderRadius: BorderRadius.circular(CairnRadius.card),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          width: double.infinity,
+          padding: padding,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                bg.withValues(alpha: 0.94),
+                bg.withValues(alpha: 0.84),
+                Color.lerp(bg, Colors.black, 0.08)!
+                    .withValues(alpha: 0.91),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(CairnRadius.card),
+            border: Border.all(
+              color: Color.lerp(border, CairnColors.textPrimary, 0.12)!
+                  .withValues(alpha: 0.82),
+              width: 0.9,
+            ),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x26000000),
+                blurRadius: 18,
+                offset: Offset(0, 8),
+              ),
+            ],
           ),
-        ],
+          child: child,
+        ),
       ),
-      child: child,
     );
 
     if (onTap == null) return box;
