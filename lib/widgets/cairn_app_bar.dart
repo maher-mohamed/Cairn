@@ -59,7 +59,7 @@ class CairnTopBar extends StatelessWidget {
             ],
             if (title == null) ...[
               if (centerBrand && !canPop) const Spacer(),
-              CairnLogo(size: logoSize, showGlow: true),
+              CairnLogo(size: logoSize, showGlow: false),
               const SizedBox(width: 9),
               Text(
                 'Cairn',
