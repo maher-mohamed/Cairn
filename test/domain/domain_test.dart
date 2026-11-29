@@ -185,6 +185,41 @@ void main() {
   });
 
   group('CairnAppState', () {
+    test('production state does not seed demo teams or join requests', () {
+      final state = CairnAppState();
+      addTearDown(state.dispose);
+
+      expect(state.teams, isEmpty);
+      expect(state.joinRequests, isEmpty);
+      expect(state.notifications, isEmpty);
+    });
+
+    test('resetForSignedOut clears all account-scoped state', () {
+      final state = CairnAppState(seedDemoData: true);
+      addTearDown(state.dispose);
+
+      state.updateProfile(name: 'Account One', email: 'one@example.com');
+      state.toggleTrack('Backend');
+      state.addSkill('Dart', track: 'Backend');
+      state.createTeam(name: 'Private team', size: 4);
+      state.sendChatMessage('Private project note', simulateReply: false);
+      state.toggleSubmissionCheck(0);
+
+      state.resetForSignedOut();
+
+      expect(state.userName, isEmpty);
+      expect(state.email, isEmpty);
+      expect(state.selectedTracks, isEmpty);
+      expect(state.skills, isEmpty);
+      expect(state.teams, isEmpty);
+      expect(state.activeTeam, isNull);
+      expect(state.joinRequests, isEmpty);
+      expect(state.chatMessages, isEmpty);
+      expect(state.tasks, isEmpty);
+      expect(state.submittedChecks.every((value) => !value), isTrue);
+      expect(state.notifications, isEmpty);
+    });
+
     test('addSkill ignores blanks and duplicates, clamps level', () {
       final state = CairnAppState();
       addTearDown(state.dispose);
@@ -251,7 +286,7 @@ void main() {
     });
 
     test('creator approval adds a member and enables explicit project start', () {
-      final state = CairnAppState();
+      final state = CairnAppState(seedDemoData: true);
       addTearDown(state.dispose);
       final team = state.createTeam(name: 'Inventory Pulse', size: 4);
       final requestIndex = state.joinRequests.indexWhere(
