@@ -1,7 +1,9 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../data/cairn_demo_data.dart';
+import '../models/team_record.dart';
 import '../navigation/cairn_routes.dart';
+import '../repositories/team_repository.dart';
 import '../state/cairn_app_state.dart';
 import '../theme/cairn_colors.dart';
 import '../theme/cairn_spacing.dart';
@@ -11,227 +13,400 @@ import '../widgets/cairn_bottom_nav.dart';
 import '../widgets/cairn_buttons.dart';
 import '../widgets/cairn_cards.dart';
 
-/// Screen 07: Team detail with live AI fit breakdown, members & real join action.
-class TeamDetailScreen extends StatelessWidget {
+/// Team detail backed by live team, membership, and request documents.
+class TeamDetailScreen extends StatefulWidget {
   const TeamDetailScreen({super.key, this.team});
 
-  final TeamItem? team;
+  final TeamRecord? team;
+
+  @override
+  State<TeamDetailScreen> createState() => _TeamDetailScreenState();
+}
+
+class _TeamDetailScreenState extends State<TeamDetailScreen> {
+  final _repository = TeamRepository();
+  bool _isRequesting = false;
+
+  Future<void> _requestToJoin(String teamId) async {
+    setState(() => _isRequesting = true);
+    try {
+      await _repository.requestToJoin(teamId);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Your request was sent to the team creator.'),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(_friendlyError(error))),
+      );
+    } finally {
+      if (mounted) setState(() => _isRequesting = false);
+    }
+  }
+
+  String _friendlyError(Object error) {
+    final message = error.toString();
+    if (message.contains('already have a pending request')) {
+      return 'You already have a pending request for this team.';
+    }
+    if (message.contains('already a member')) {
+      return 'You are already a member of this team.';
+    }
+    if (message.contains('team is full')) {
+      return 'This team is full.';
+    }
+    if (message.contains('not accepting requests')) {
+      return 'This team is no longer recruiting.';
+    }
+    return 'Your request could not be sent. Please try again.';
+  }
 
   @override
   Widget build(BuildContext context) {
-    final state = CairnStateScope.of(context);
-    final requestedTeam = team ?? state.teams.first;
-    final t = state.teams.firstWhere(
-      (item) => item.id == requestedTeam.id,
-      orElse: () => requestedTeam,
-    );
-    final isCurrentTeam = state.activeTeam?.id == t.id;
-    final isCreator = state.isTeamCreator(t.id);
-    final hasRequested = state.hasRequestedToJoin(t.id);
-    final matchPct = state.matchPercentForTeam(t);
+    final appState = CairnStateScope.of(context);
+    final initialTeam = widget.team;
 
-    return Scaffold(
-      backgroundColor: CairnColors.background,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            CairnTopBar.title(
-              title: 'Team detail',
-              showBack: true,
-              hasUnreadNotifications: state.hasUnreadNotifications,
-              onBellTap: () =>
-                  Navigator.of(context).pushNamed(CairnRoutes.notifications),
-            ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(
-                  CairnSpacing.screenHorizontal,
-                  8,
-                  CairnSpacing.screenHorizontal,
-                  24,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    CairnCard(
-                      padding: const EdgeInsets.all(18),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  t.name,
-                                  style: CairnTypography.displayMedium(),
-                                ),
-                              ),
-                              CairnBadge(
-                                label: '$matchPct% profile fit',
-                                tone: CairnBadgeTone.emerald,
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            '${t.track} · ${t.level} · ${t.currentMembers} of ${t.maxMembers} members',
-                            style: CairnTypography.body(
-                              color: CairnColors.textSecondary,
+    if (initialTeam == null) {
+      return _buildMissingTeam(context, appState);
+    }
+
+    return StreamBuilder<TeamRecord?>(
+      stream: _repository.watchTeam(initialTeam.id),
+      builder: (context, teamSnapshot) {
+        if (teamSnapshot.hasError) {
+          return _buildMessage(
+            context,
+            appState,
+            'Team details could not be loaded',
+            'Check your connection and try again.',
+          );
+        }
+        if (!teamSnapshot.hasData) {
+          return _buildLoading(context, appState);
+        }
+        final team = teamSnapshot.data;
+        if (team == null) {
+          return _buildMessage(
+            context,
+            appState,
+            'This team is no longer available',
+            'It may have been removed or archived.',
+          );
+        }
+
+        return StreamBuilder<List<TeamMemberRecord>>(
+          stream: _repository.watchMembers(team.id),
+          builder: (context, memberSnapshot) {
+            final members = memberSnapshot.data ?? const <TeamMemberRecord>[];
+            final uid = FirebaseAuth.instance.currentUser?.uid;
+            final isCreator = uid == team.creatorId;
+            final isMember = members.any((member) => member.uid == uid);
+
+            return StreamBuilder<TeamJoinRequestRecord?>(
+              stream: isMember || isCreator
+                  ? const Stream<TeamJoinRequestRecord?>.empty()
+                  : _repository.watchMyRequest(team.id),
+              builder: (context, requestSnapshot) {
+                final request = requestSnapshot.data;
+                final hasPendingRequest = request?.status == 'pending';
+                final isFull = team.memberCount >= team.maxMembers;
+
+                return Scaffold(
+                  backgroundColor: CairnColors.background,
+                  body: SafeArea(
+                    bottom: false,
+                    child: Column(
+                      children: [
+                        CairnTopBar.title(
+                          title: 'Team detail',
+                          showBack: true,
+                          hasUnreadNotifications:
+                              appState.hasUnreadNotifications,
+                          onBellTap: () => Navigator.of(context)
+                              .pushNamed(CairnRoutes.notifications),
+                        ),
+                        Expanded(
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.fromLTRB(
+                              CairnSpacing.screenHorizontal,
+                              8,
+                              CairnSpacing.screenHorizontal,
+                              24,
                             ),
-                          ),
-                          const SizedBox(height: 14),
-                          Text(
-                            'Open to every tech track. The team creator reviews join requests and decides when the team is ready to start.',
-                            style: CairnTypography.body(
-                              color: CairnColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 22),
-                    const CairnSectionHeader(title: 'PROFILE FIT · ADVISORY ONLY'),
-                    const SizedBox(height: 12),
-                    CairnCard(
-                      padding: const EdgeInsets.all(18),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _FitRow(
-                            label: 'Track relevance',
-                            percent: t.skillGapCovered,
-                          ),
-                          const SizedBox(height: 16),
-                          _FitRow(
-                            label: 'Experience context',
-                            percent: t.levelFit,
-                          ),
-                          const SizedBox(height: 16),
-                          _FitRow(
-                            label: 'Availability context',
-                            percent: t.availableHours,
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            'Profile fit is a discovery hint only. It is not a requirement or an admission filter. Every tech track can request to join.',
-                            style: CairnTypography.body(
-                              color: CairnColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 22),
-                    CairnSectionHeader(
-                      title: 'MEMBERS',
-                      actionLabel: isCreator ? 'Join requests' : null,
-                      onActionTap: isCreator
-                          ? () => Navigator.of(context)
-                              .pushNamed(CairnRoutes.joinRequests)
-                          : null,
-                    ),
-                    const SizedBox(height: 12),
-                    CairnCard(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 10,
-                      ),
-                      child: Column(
-                        children: [
-                          for (var i = 0; i < t.members.length; i++) ...[
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 8),
-                              child: Row(
-                                children: [
-                                  CairnAvatar(
-                                    letter: t.members[i].letter,
-                                    color: t.members[i].color,
-                                  ),
-                                  const SizedBox(width: 14),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          t.members[i].name,
-                                          style: CairnTypography.subtitle(),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                CairnCard(
+                                  padding: const EdgeInsets.all(18),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              team.name,
+                                              style: CairnTypography
+                                                  .displayMedium(),
+                                            ),
+                                          ),
+                                          CairnBadge(
+                                            label: team.isRecruiting
+                                                ? 'Recruiting'
+                                                : team.status,
+                                            tone: team.isRecruiting
+                                                ? CairnBadgeTone.emerald
+                                                : CairnBadgeTone.neutral,
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 10),
+                                      Text(
+                                        '${team.memberCount} of ${team.maxMembers} members',
+                                        style: CairnTypography.body(
+                                          color: CairnColors.textSecondary,
                                         ),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          t.members[i].role,
+                                      ),
+                                      const SizedBox(height: 14),
+                                      Text(
+                                        'This team is open to developers from every tech track. The creator reviews each join request.',
+                                        style: CairnTypography.body(
+                                          color: CairnColors.textSecondary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(height: 22),
+                                CairnSectionHeader(
+                                  title: 'TEAM MEMBERS',
+                                  actionLabel: isCreator ? 'Join requests' : null,
+                                  onActionTap: isCreator
+                                      ? () => Navigator.of(context).pushNamed(
+                                            CairnRoutes.joinRequests,
+                                            arguments: team.id,
+                                          )
+                                      : null,
+                                ),
+                                const SizedBox(height: 12),
+                                CairnCard(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 10,
+                                  ),
+                                  child: memberSnapshot.hasError
+                                      ? Text(
+                                          'Members could not be loaded.',
                                           style: CairnTypography.body(
                                             color: CairnColors.textSecondary,
                                           ),
-                                        ),
-                                      ],
+                                        )
+                                      : members.isEmpty
+                                          ? Text(
+                                              'No member details are available yet.',
+                                              style: CairnTypography.body(
+                                                color:
+                                                    CairnColors.textSecondary,
+                                              ),
+                                            )
+                                          : Column(
+                                              children: [
+                                                for (var i = 0;
+                                                    i < members.length;
+                                                    i++) ...[
+                                                  Padding(
+                                                    padding: const EdgeInsets
+                                                        .symmetric(vertical: 9),
+                                                    child: Row(
+                                                      children: [
+                                                        CairnAvatar(
+                                                          letter: members[i]
+                                                                  .displayName
+                                                                  .isEmpty
+                                                              ? 'C'
+                                                              : members[i]
+                                                                  .displayName[0]
+                                                                  .toUpperCase(),
+                                                          color: CairnColors
+                                                              .avatarBlue,
+                                                        ),
+                                                        const SizedBox(
+                                                            width: 12),
+                                                        Expanded(
+                                                          child: Column(
+                                                            crossAxisAlignment:
+                                                                CrossAxisAlignment
+                                                                    .start,
+                                                            children: [
+                                                              Text(
+                                                                members[i]
+                                                                    .displayName,
+                                                                style:
+                                                                    CairnTypography
+                                                                        .subtitle(),
+                                                              ),
+                                                              const SizedBox(
+                                                                  height: 2),
+                                                              Text(
+                                                                members[i].role ==
+                                                                        'creator'
+                                                                    ? 'Team creator'
+                                                                    : 'Member',
+                                                                style:
+                                                                    CairnTypography
+                                                                        .body(
+                                                                  color: CairnColors
+                                                                      .textSecondary,
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                  if (i < members.length - 1)
+                                                    const Divider(
+                                                      height: 1,
+                                                      color: CairnColors
+                                                          .borderSubtle,
+                                                    ),
+                                                ],
+                                              ],
+                                            ),
+                                ),
+                                const SizedBox(height: 20),
+                                if (isCreator)
+                                  CairnPrimaryButton(
+                                    label: 'Review join requests',
+                                    onPressed: () =>
+                                        Navigator.of(context).pushNamed(
+                                      CairnRoutes.joinRequests,
+                                      arguments: team.id,
                                     ),
+                                  )
+                                else if (isMember)
+                                  const CairnPrimaryButton(
+                                    label: 'You are a team member',
+                                    onPressed: null,
+                                  )
+                                else if (hasPendingRequest)
+                                  const CairnPrimaryButton(
+                                    label: 'Request pending approval',
+                                    onPressed: null,
+                                  )
+                                else
+                                  CairnPrimaryButton(
+                                    label: _isRequesting
+                                        ? 'Sending request...'
+                                        : isFull
+                                            ? 'Team is full'
+                                            : 'Request to join',
+                                    onPressed: _isRequesting ||
+                                            isFull ||
+                                            !team.isRecruiting
+                                        ? null
+                                        : () => _requestToJoin(team.id),
                                   ),
-                                ],
-                              ),
+                                const SizedBox(height: 14),
+                                Text(
+                                  'Project creation becomes available after the team is ready. Team membership and project participation are tracked separately.',
+                                  style: CairnTypography.body(
+                                    color: CairnColors.textSecondary,
+                                  ),
+                                ),
+                              ],
                             ),
-                            if (i < t.members.length - 1)
-                              const Divider(
-                                height: 1,
-                                color: CairnColors.borderSubtle,
-                              ),
-                          ],
-                        ],
-                      ),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 20),
-                    if (isCurrentTeam &&
-                        !state.hasActiveProject &&
-                        t.currentMembers < 2) ...[
+                  ),
+                  bottomNavigationBar: CairnBottomNav(
+                    currentTab: CairnTab.teams,
+                    onSelectTab: (tab) =>
+                        Navigator.of(context).pushNamedAndRemoveUntil(
+                      CairnRoutes.shell,
+                      (route) => false,
+                      arguments: tab,
+                    ),
+                  ),
+                );
+              },
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildMissingTeam(BuildContext context, CairnAppState state) {
+    return _buildMessage(
+      context,
+      state,
+      'Team not found',
+      'Return to the team directory and choose a team.',
+    );
+  }
+
+  Widget _buildLoading(BuildContext context, CairnAppState state) {
+    return Scaffold(
+      backgroundColor: CairnColors.background,
+      body: SafeArea(
+        child: Column(
+          children: [
+            CairnTopBar.title(title: 'Team detail', showBack: true),
+            const Expanded(
+              child: Center(child: CircularProgressIndicator()),
+            ),
+          ],
+        ),
+      ),
+      bottomNavigationBar: CairnBottomNav(
+        currentTab: CairnTab.teams,
+        onSelectTab: (tab) => Navigator.of(context).pushNamedAndRemoveUntil(
+          CairnRoutes.shell,
+          (route) => false,
+          arguments: tab,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMessage(
+    BuildContext context,
+    CairnAppState state,
+    String title,
+    String description,
+  ) {
+    return Scaffold(
+      backgroundColor: CairnColors.background,
+      body: SafeArea(
+        child: Column(
+          children: [
+            CairnTopBar.title(title: 'Team detail', showBack: true),
+            Expanded(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(title, style: CairnTypography.title()),
+                      const SizedBox(height: 8),
                       Text(
-                        'Accept at least one teammate before starting the project.',
+                        description,
+                        textAlign: TextAlign.center,
                         style: CairnTypography.body(
                           color: CairnColors.textSecondary,
                         ),
                       ),
-                      const SizedBox(height: 10),
                     ],
-                    CairnPrimaryButton(
-                      label: isCurrentTeam
-                          ? (state.hasActiveProject
-                              ? 'Open workspace'
-                              : 'Start project')
-                          : (hasRequested ? 'Request pending' : 'Request to join'),
-                      onPressed: isCurrentTeam
-                          ? (state.hasActiveProject
-                              ? () => Navigator.of(context).pushNamedAndRemoveUntil(
-                                    CairnRoutes.shell,
-                                    (r) => false,
-                                    arguments: CairnTab.project,
-                                  )
-                              : (t.currentMembers < 2
-                                  ? null
-                                  : () {
-                                      final started =
-                                          state.startProjectForActiveTeam();
-                                      if (started) {
-                                        Navigator.of(context).pushNamed(
-                                          CairnRoutes.brief,
-                                        );
-                                      }
-                                    }))
-                          : (hasRequested
-                              ? null
-                              : () {
-                                  final sent = state.requestToJoin(t);
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        sent
-                                            ? 'Join request sent to ${t.name}. The creator must approve it.'
-                                            : 'This team is full or you already requested to join.',
-                                      ),
-                                    ),
-                                  );
-                                }),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -242,44 +417,10 @@ class TeamDetailScreen extends StatelessWidget {
         currentTab: CairnTab.teams,
         onSelectTab: (tab) => Navigator.of(context).pushNamedAndRemoveUntil(
           CairnRoutes.shell,
-          (r) => false,
+          (route) => false,
           arguments: tab,
         ),
       ),
-    );
-  }
-}
-
-class _FitRow extends StatelessWidget {
-  const _FitRow({required this.label, required this.percent});
-
-  final String label;
-  final int percent;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        SizedBox(
-          width: 124,
-          child: Text(
-            label,
-            style: CairnTypography.bodyLarge(),
-          ),
-        ),
-        Expanded(
-          child: CairnProgressBar(value: percent / 100.0),
-        ),
-        const SizedBox(width: 14),
-        SizedBox(
-          width: 38,
-          child: Text(
-            '$percent%',
-            textAlign: TextAlign.right,
-            style: CairnTypography.body(color: CairnColors.textSecondary),
-          ),
-        ),
-      ],
     );
   }
 }
