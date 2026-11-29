@@ -160,7 +160,7 @@ class _SigninScreenState extends State<SigninScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: CairnColors.background,
-      body: SafeArea(
+      body: SafeArea(top: false,
         child: Column(
           children: [
             const CairnTopBar.brand(
