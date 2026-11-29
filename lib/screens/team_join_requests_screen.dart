@@ -14,7 +14,7 @@ import '../widgets/cairn_cards.dart';
 
 /// Creator-only join request review, backed by Firestore transactions.
 class TeamJoinRequestsScreen extends StatefulWidget {
-  const TeamJoinRequestsScreen({super.key, required this.teamId});
+  const TeamJoinRequestsScreen({super.key, this.teamId = ''});
 
   final String teamId;
 
@@ -24,7 +24,8 @@ class TeamJoinRequestsScreen extends StatefulWidget {
 }
 
 class _TeamJoinRequestsScreenState extends State<TeamJoinRequestsScreen> {
-  final _repository = TeamRepository();
+  TeamRepository? _repository;
+  TeamRepository get _teamRepository => _repository ??= TeamRepository();
   final Set<String> _busyRequestIds = {};
 
   Future<void> _review(
@@ -33,7 +34,7 @@ class _TeamJoinRequestsScreenState extends State<TeamJoinRequestsScreen> {
   }) async {
     setState(() => _busyRequestIds.add(request.applicantId));
     try {
-      await _repository.reviewJoinRequest(
+      await _teamRepository.reviewJoinRequest(
         teamId: widget.teamId,
         applicantId: request.applicantId,
         approve: approve,
@@ -75,6 +76,55 @@ class _TeamJoinRequestsScreenState extends State<TeamJoinRequestsScreen> {
   Widget build(BuildContext context) {
     final state = CairnStateScope.of(context);
 
+    if (widget.teamId.isEmpty) {
+      return Scaffold(
+        backgroundColor: CairnColors.background,
+        body: SafeArea(
+          child: Column(
+            children: [
+              CairnTopBar.title(
+                title: 'Join requests',
+                showBack: true,
+                hasUnreadNotifications: state.hasUnreadNotifications,
+                onBellTap: () => Navigator.of(context)
+                    .pushNamed(CairnRoutes.notifications),
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(CairnSpacing.screenHorizontal),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Team join requests',
+                        style: CairnTypography.displayMedium(),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        'Open join requests from a team detail page to review applicants.',
+                        style: CairnTypography.body(
+                          color: CairnColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        bottomNavigationBar: CairnBottomNav(
+          currentTab: CairnTab.teams,
+          onSelectTab: (tab) =>
+              Navigator.of(context).pushNamedAndRemoveUntil(
+            CairnRoutes.shell,
+            (route) => false,
+            arguments: tab,
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       backgroundColor: CairnColors.background,
       body: SafeArea(
@@ -97,7 +147,7 @@ class _TeamJoinRequestsScreenState extends State<TeamJoinRequestsScreen> {
                   24,
                 ),
                 child: StreamBuilder<List<TeamJoinRequestRecord>>(
-                  stream: _repository.watchPendingRequests(widget.teamId),
+                  stream: _teamRepository.watchPendingRequests(widget.teamId),
                   builder: (context, snapshot) {
                     if (snapshot.hasError) {
                       return _buildInfo(
