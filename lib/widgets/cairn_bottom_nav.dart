@@ -31,14 +31,18 @@ class CairnBottomNav extends StatelessWidget {
       top: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 0, 14, 7),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: CairnGlassPanel(
-              padding: const EdgeInsets.all(3),
-              radius: 21,
-              child: SizedBox(
-                height: 54,
+        child: SizedBox(
+          // Keep the Scaffold bottom slot intrinsic; an unconstrained Center
+          // here can expand vertically and cover the page content.
+          height: 60,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: CairnGlassPanel(
+                padding: const EdgeInsets.all(3),
+                radius: 21,
+                child: SizedBox(
+                  height: 54,
                 child: Row(
                   children: _items.map((item) {
                     final active = item.tab == currentTab;
@@ -111,6 +115,7 @@ class CairnBottomNav extends StatelessWidget {
                       ),
                     );
                   }).toList(),
+                ),
                 ),
               ),
             ),
