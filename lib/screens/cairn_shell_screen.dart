@@ -49,8 +49,8 @@ class _CairnShellScreenState extends State<CairnShellScreen> {
           top: false,
           bottom: false,
           child: AnimatedSwitcher(
-            duration: CairnMotion.page,
-            reverseDuration: CairnMotion.control,
+            duration: const Duration(milliseconds: 280),
+            reverseDuration: const Duration(milliseconds: 220),
             switchInCurve: Curves.easeOutQuart,
             switchOutCurve: Curves.easeInQuart,
             transitionBuilder: (child, animation) {
@@ -63,16 +63,9 @@ class _CairnShellScreenState extends State<CairnShellScreen> {
                 begin: const Offset(0, 0.025),
                 end: Offset.zero,
               ).animate(eased);
-              final scale = Tween<double>(
-                begin: 0.975,
-                end: 1,
-              ).animate(eased);
               return FadeTransition(
                 opacity: eased,
-                child: SlideTransition(
-                  position: slide,
-                  child: ScaleTransition(scale: scale, child: child),
-                ),
+                child: SlideTransition(position: slide, child: child),
               );
             },
             child: KeyedSubtree(
