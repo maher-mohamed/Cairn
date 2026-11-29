@@ -45,7 +45,7 @@ class CairnCard extends StatelessWidget {
     final box = ClipRRect(
       borderRadius: BorderRadius.circular(CairnRadius.card),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        filter: ImageFilter.blur(sigmaX: 0, sigmaY: 0),
         child: Container(
           width: double.infinity,
           padding: padding,
@@ -54,16 +54,15 @@ class CairnCard extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                bg.withValues(alpha: 0.78),
-                bg.withValues(alpha: 0.64),
-                Color.lerp(bg, Colors.black, 0.08)!
-                    .withValues(alpha: 0.78),
+                bg.withValues(alpha: 0.98),
+                bg.withValues(alpha: 0.94),
+                Color.lerp(bg, Colors.black, 0.12)!,
               ],
             ),
             borderRadius: BorderRadius.circular(CairnRadius.card),
             border: Border.all(
               color: Color.lerp(border, CairnColors.textPrimary, 0.20)!
-                  .withValues(alpha: 0.88),
+                  .withValues(alpha: 0.72),
               width: 1,
             ),
             boxShadow: [
