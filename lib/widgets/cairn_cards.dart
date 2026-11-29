@@ -54,8 +54,8 @@ class CairnCard extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                bg.withValues(alpha: 0.94),
-                bg.withValues(alpha: 0.84),
+                bg.withValues(alpha: 0.88),
+                bg.withValues(alpha: 0.72),
                 Color.lerp(bg, Colors.black, 0.08)!
                     .withValues(alpha: 0.91),
               ],
