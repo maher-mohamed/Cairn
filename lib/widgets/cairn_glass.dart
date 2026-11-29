@@ -72,7 +72,7 @@ class CairnGlassPanel extends StatelessWidget {
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(CairnSpacing.cardPadding),
-    this.radius = 24,
+    this.radius = CairnRadius.panel,
     this.tint,
   });
 
