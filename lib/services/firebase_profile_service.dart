@@ -19,8 +19,24 @@ class FirebaseProfileService {
           .doc(user.uid)
           .get()
           .timeout(const Duration(seconds: 5));
-      final profile = snapshot.data();
+      if (!snapshot.exists) {
+        await FirebaseFirestore.instance.collection('users').doc(user.uid).set(
+          {
+            'uid': user.uid,
+            'name': user.displayName ?? '',
+            'email': user.email ?? '',
+            'createdAt': FieldValue.serverTimestamp(),
+            'updatedAt': FieldValue.serverTimestamp(),
+            'interests': [],
+            'skills': [],
+            'photoUrl': user.photoURL,
+          },
+          SetOptions(merge: true),
+        );
+        return;
+      }
 
+      final profile = snapshot.data();
       if (profile == null) return;
 
       final savedName = profile['name'];
