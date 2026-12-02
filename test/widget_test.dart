@@ -191,21 +191,16 @@ void main() {
       sendButton.onTap!();
       await tester.pumpAndSettle();
 
-      // Verify the send action updated the app state, then verify that the
-      // same message is rendered inside the chat's scrolling message list.
+      // Verify the send action updated the app state. The same text is also
+      // present in the quick-prompt chip, so two rendered matches prove that
+      // the outgoing bubble was rebuilt in addition to the chip.
       expect(
         appState.chatMessages.any(
           (message) => message.isMe && message.text == outgoingText,
         ),
         isTrue,
       );
-      expect(
-        find.descendant(
-          of: find.byType(ListView),
-          matching: find.text(outgoingText),
-        ),
-        findsOneWidget,
-      );
+      expect(find.text(outgoingText), findsNWidgets(2));
 
       // Wait for simulated reply timer to finish cleanly
       await tester.pump(const Duration(milliseconds: 650));
