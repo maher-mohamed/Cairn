@@ -27,6 +27,7 @@ class CairnBottomNav extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
         child: Align(
           alignment: Alignment.bottomCenter,
+          heightFactor: 1.0,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
             child: Container(
