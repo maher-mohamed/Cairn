@@ -111,6 +111,7 @@ void main() {
 
       await tester.enterText(find.byType(TextField).first, 'Cloud');
       // Dismiss the software keyboard before tapping controls lower on the page.
+      tester.testTextInput.hide();
       tester.binding.focusManager.primaryFocus?.unfocus();
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Track'));
@@ -118,6 +119,7 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.enterText(find.byType(TextField).last, 'Kubernetes');
+      tester.testTextInput.hide();
       tester.binding.focusManager.primaryFocus?.unfocus();
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Add'));
@@ -168,6 +170,7 @@ void main() {
       const outgoingText = '@Cairn help me identify blockers';
       await tester.enterText(find.byType(TextField), outgoingText);
       // Unfocus first so the keyboard cannot intercept the send-button tap.
+      tester.testTextInput.hide();
       tester.binding.focusManager.primaryFocus?.unfocus();
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.byIcon(Icons.send_rounded));
