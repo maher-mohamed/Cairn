@@ -189,19 +189,20 @@ void main() {
         ).first,
       );
       sendButton.onTap!();
-      await tester.pump();
+      await tester.pumpAndSettle();
 
-      final sentTextFinder = find.text(outgoingText).first;
-      expect(sentTextFinder, findsOneWidget);
-
-      // Confirm the sent message is rendered in the chat's scrolling
-      // message list. The bubble's internal text is left-aligned within the
-      // right-aligned bubble, so asserting an Align ancestor of the Text is
-      // brittle and does not reliably identify the outer bubble.
+      // Verify the send action updated the app state, then verify that the
+      // same message is rendered inside the chat's scrolling message list.
       expect(
-        find.ancestor(
-          of: find.text(outgoingText),
-          matching: find.byType(ListView),
+        appState.chatMessages.any(
+          (message) => message.isMe && message.text == outgoingText,
+        ),
+        isTrue,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(ListView),
+          matching: find.text(outgoingText),
         ),
         findsOneWidget,
       );
